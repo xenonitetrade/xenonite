@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Prover check</title>
+<style>body{background:#0b0b0c;color:#ddd;font:14px ui-monospace,monospace;padding:24px}</style></head>
+<body>
+<pre id="out">loading…</pre>
+<script type="module">
+const out = document.getElementById("out");
+const log = (s) => { out.textContent += "\n" + s; };
+try {
+  const t0 = performance.now();
+  const Z = await import("/zk/prover.js");
+  log("bundle loaded " + Math.round(performance.now() - t0) + " ms, isolated=" + crossOriginIsolated + ", cores=" + navigator.hardwareConcurrency);
+  const F = Z.F, sk = F.randField(), pk = F.pubkey(sk), posSalt = F.randField();
+  const margin = 20_000_000n, notional = 200_000_000n, entry = 10_000_000_000_000n, market = 0, side = 0;
+  const commit = F.posCommit(F.posInner(margin, pk, posSalt, 0n, 0n), BigInt(market), BigInt(side), notional, entry);
+  const c = Z.buildClose({ pos: { margin, pk, posSalt, stop: 0n, tp: 0n, market, side, notional, entry, commit }, mode: 0, exit: entry * 105n / 100n, sk });
+  const t1 = performance.now();
+  const p = await Z.prove("close", c.inputs, (s) => log("step " + s));
+  log("close proof " + Math.round(performance.now() - t1) + " ms, " + (p.proof.length - 2) / 2 + " bytes, " + p.publicInputs.length + " public inputs");
+  document.title = "OK";
+} catch (e) { log("ERROR " + (e.stack || e)); document.title = "FAIL"; }
+</script>
+</body>
+</html>

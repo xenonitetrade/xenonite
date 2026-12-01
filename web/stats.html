@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats · NOCTA</title>
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=2"><link rel="stylesheet" href="/css/site.css?v=2">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><i></i>NOCTA</a>
+  <nav><a href="/trade">Trade</a><a class="on" href="/stats">Stats</a><a href="/docs">Docs</a></nav>
+  <span class="sp"></span><span class="net" id="net"><b></b><span>—</span></span>
+  <a class="btn solid" href="/trade">Open terminal</a>
+</header>
+<main class="wrap" style="padding:56px 0 80px">
+  <p class="kick">Live from the contract</p>
+  <h1 style="font:500 40px/1.1 var(--sans);letter-spacing:-.02em;margin-top:12px">Every number here is read from the chain</h1>
+  <dl class="ledger" style="margin-top:36px;border:1px solid var(--line);border-radius:12px">
+    <div><dt>House total</dt><dd id="house">—</dd></div>
+    <div><dt>Reserved for open positions</dt><dd id="res">—</dd></div>
+    <div><dt>Volume</dt><dd id="vol">—</dd></div>
+    <div><dt>Fees earned</dt><dd id="fees">—</dd></div>
+    <div><dt>Shielded notes</dt><dd id="notes">—</dd></div>
+    <div><dt>Nullifiers spent</dt><dd id="nf">—</dd></div>
+    <div><dt>Open positions</dt><dd id="open">—</dd></div>
+    <div><dt>Proofs verified</dt><dd id="proofs">—</dd></div>
+  </dl>
+  <h2 style="font:500 22px var(--sans);margin:56px 0 14px">Public tape</h2>
+  <div class="tablewrap" id="tape" style="border:1px solid var(--line);border-radius:12px;overflow:hidden"></div>
+  <p class="mut" style="margin-top:14px;font-size:13px">Contract <code id="addr">—</code></p>
+</main>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const usd = (v, d = 2) => (Number(v) / 1e6).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const px = (v) => (Number(v) / 1e8).toLocaleString("en-US", { maximumFractionDigits: 4 });
+async function load() {
+  const [c, s, t, h] = await Promise.all(["/api/config", "/api/stats", "/api/tape", "/api/health"].map((u) => fetch(u).then((r) => r.json())));
+  $("#house").textContent = usd(s.house); $("#res").textContent = usd(s.reserved); $("#vol").textContent = usd(s.volume, 0); $("#fees").textContent = usd(s.fees);
+  $("#notes").textContent = s.notes; $("#nf").textContent = s.nullifiers; $("#open").textContent = s.open; $("#proofs").textContent = s.proofs;
+  $("#addr").textContent = c.address || "not deployed";
+  $("#net").className = "net" + (h.lag < 30 ? " ok" : ""); $("#net span").textContent = `block ${h.indexed}`;
+  const sym = (id) => c.markets.find((m) => m.id === id)?.symbol ?? "";
+  $("#tape").innerHTML = t.length ? `<table><thead><tr><th>Event</th><th>#</th><th>Market</th><th>Side</th><th>Size</th><th>Price</th><th>PnL</th><th>Block</th></tr></thead><tbody>${t.map((e) =>
+    `<tr><td>${e.kind}</td><td>${e.id}</td><td>${sym(e.market)}</td><td class="side ${e.side ? "dn" : "up"}">${e.side == null ? "" : e.side ? "Short" : "Long"}</td><td>${e.notional ? usd(e.notional) : ""}</td><td>${px(e.price)}</td><td class="${String(e.pnl || "").startsWith("-") ? "dn" : "up"}">${e.pnl ? (e.pnl.startsWith("-") ? "−" + usd(e.pnl.slice(1)) : "+" + usd(e.pnl)) : ""}</td><td class="mut">${e.block}</td></tr>`).join("")}</tbody></table>` : `<p class="nil">No trades yet.</p>`;
+}
+load().catch(() => {}); setInterval(() => load().catch(() => {}), 10000);
+</script>
+</body>
+</html>

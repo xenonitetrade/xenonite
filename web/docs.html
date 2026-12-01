@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · NOCTA</title>
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=2"><link rel="stylesheet" href="/css/site.css?v=2">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><i></i>NOCTA</a>
+  <nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a class="on" href="/docs">Docs</a></nav>
+  <span class="sp"></span><a class="btn solid" href="/trade">Open terminal</a>
+</header>
+<div class="wrap doc">
+  <aside><a href="#notes">Notes and the pool</a><a href="#trade">Opening a trade</a><a href="#close">Closing</a><a href="#keeper">The keeper</a><a href="#house">House book</a><a href="#risk">Limits and risks</a><a href="#contracts">Contracts</a></aside>
+  <article>
+    <h1>How NOCTA works</h1>
+    <p>NOCTA is a shielded USDG pool with perpetual futures on top. Balances are notes in a Merkle tree, and every spend is an UltraHonk proof generated in your browser from three Noir circuits: <code>withdraw</code>, <code>open</code> and <code>close</code>.</p>
+
+    <h2 id="notes">Notes and the pool</h2>
+    <p>A note is <code>H(amount, H(pk, salt))</code>, with <code>H</code> the Poseidon2 sponge and <code>pk = H(1, sk)</code>. Your spend key <code>sk</code> is derived from one wallet signature. The pool keeps a depth-20 tree (about a million notes) and the last 64 roots, so a proof made against a slightly old root still verifies.</p>
+    <p>Spending a note publishes its nullifier <code>H(2, sk, note)</code>. The contract refuses a nullifier it has seen, which stops double spends without revealing which note was spent. Every spend takes up to two notes and returns change as a new note.</p>
+    <pre>deposit(inner, amount)      public amount, leaf = H(amount, inner)
+withdraw(proof, root, nf[2], recipient, amount, relayFee, change)</pre>
+
+    <h2 id="trade">Opening a trade</h2>
+    <p>The <code>open</code> circuit proves that your notes are in the tree, that margin plus the 0.08% fee fits in them, that leverage is between 1x and 10x, and that the change note is correct. It also commits to the private half of the position and encrypts it to the keeper's Grumpkin key, inside the proof.</p>
+    <p>The contract reads the Chainlink price, checks it against your limit (0.5% from the price you saw), and stores the position as <code>H(inner, H(market, side, size), entry)</code>.</p>
+    <table><tbody>
+      <tr><td>Public</td><td>market, side, size, entry, fee, that a position was opened</td></tr>
+      <tr><td>You and the keeper</td><td>margin, stop, take profit, owner key</td></tr>
+      <tr><td>Only you</td><td>which notes paid, your balance, your change</td></tr>
+    </tbody></table>
+
+    <h2 id="close">Closing</h2>
+    <p>The <code>close</code> circuit opens the position commitment and pays <code>margin + pnl − fee</code> into a new note locked to the owner's key, with a salt derived from the position. That is why a position the keeper closes still lands in your wallet: your browser can rebuild the payout note on its own.</p>
+    <ul>
+      <li><b>Owner close</b>: needs your spend key. Fills at the oracle price, or worse for you if the price moved while you proved.</li>
+      <li><b>Stop or take profit</b>: anyone holding the opening can prove the trigger at exactly the oracle price.</li>
+      <li><b>Liquidation</b>: when equity falls under 5% of size, the margin goes to the house.</li>
+    </ul>
+
+    <h2 id="keeper">The keeper</h2>
+    <p>The keeper decrypts new positions, watches the oracle and proves stops, targets and liquidations. Because encryption is proven in the open circuit, every position is readable by the keeper: nobody can hide from liquidation. The keeper can read your margin and stops. It cannot redirect a payout.</p>
+
+    <h2 id="house">House book</h2>
+    <p>The house is the counterparty. It earns fees and liquidated margin and pays profits. Profit per position is capped at 100% of its size, and a position can only open if the house holds its full size in reserve on top of every other open position, so the house can always pay.</p>
+
+    <h2 id="risk">Limits and risks</h2>
+    <ul>
+      <li>Not audited. Deposits are capped at 500 USDG.</li>
+      <li>Chainlink stock feeds update less often outside market hours. Fills use the last feed price.</li>
+      <li>Your notes are stored in your browser. Clearing it loses deposit and change notes.</li>
+      <li>The relay and keeper are run by the team. The relay cannot alter a proof; if it stops, proofs can be sent from any wallet.</li>
+      <li>The contract owner can add markets, pause new deposits and trades (withdrawals and closes keep working), change the keeper key and withdraw only free house liquidity.</li>
+    </ul>
+
+    <h2 id="contracts">Contracts</h2>
+    <p>Nocta: <code id="addr">—</code></p>
+    <p>Verifiers are generated from the circuits by Barretenberg. Poseidon2 on-chain is the MIT <code>poseidon2-evm</code> Yul library.</p>
+  </article>
+</div>
+<script type="module">fetch("/api/config").then((r) => r.json()).then((c) => (document.getElementById("addr").textContent = c.address || "not deployed yet")).catch(() => {});</script>
+</body>
+</html>

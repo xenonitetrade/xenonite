@@ -1,0 +1,4 @@
+[package]
+name = "nocta_lib"
+type = "lib"
+[dependencies]

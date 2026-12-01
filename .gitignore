@@ -1,0 +1,7 @@
+node_modules/
+data/
+*.log
+contracts/artifacts/
+contracts/cache/
+circuits/target/
+.env

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade · NOCTA</title>
+<meta name="description" content="Private perps on Robinhood Chain. Your margin, stops and balance stay off the public chain; every trade is a zero-knowledge proof made in your browser.">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css?v=2">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><i></i>NOCTA</a>
+  <nav><a class="on" href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a></nav>
+  <span class="sp"></span>
+  <span class="net" id="net"><b></b><span>connecting</span></span>
+  <button class="btn" id="unlock" hidden>Unlock hidden stack</button>
+  <button class="btn solid" id="connect">Connect wallet</button>
+</header>
+
+<div class="app">
+  <aside class="col mkts">
+    <div class="hd">Markets <span id="mcount"></span></div>
+    <div id="markets"></div>
+  </aside>
+
+  <main class="col">
+    <div class="qh">
+      <h1 id="sym">—<small id="symsub"></small></h1>
+      <div class="px" id="px">—</div>
+      <dl>
+        <div><dt>Oracle</dt><dd>Chainlink</dd></div>
+        <div><dt>Open interest</dt><dd id="oi">—</dd></div>
+        <div><dt>House</dt><dd id="house">—</dd></div>
+      </dl>
+    </div>
+    <div class="chart"><canvas id="chart"></canvas><div class="empty" id="chartEmpty">collecting oracle prices…</div></div>
+    <div class="tabs"><button class="on" data-tab="pos">Your positions</button><button data-tab="tape">Public tape</button></div>
+    <div class="tablewrap" id="tabPos"></div>
+    <div class="tablewrap" id="tabTape" hidden></div>
+  </main>
+
+  <aside class="col">
+    <div class="hd">Order <span>proved in your browser</span></div>
+    <div class="panel">
+      <div class="seg"><button class="l on" id="sLong">Long</button><button class="s" id="sShort">Short</button></div>
+      <div class="fld"><label>Margin <span class="rd open" id="marginTag">hidden on chain</span></label><div class="in"><input id="margin" inputmode="decimal" placeholder="0.00" value="5"><em>USDG</em></div></div>
+      <div class="fld"><label>Leverage</label><div class="lev"><input type="range" id="lev" min="1" max="10" step="1" value="5"><b id="levv">5x</b></div></div>
+      <div class="two">
+        <div class="fld"><label>Stop</label><div class="in"><input id="stop" inputmode="decimal" placeholder="none"></div></div>
+        <div class="fld"><label>Take profit</label><div class="in"><input id="tp" inputmode="decimal" placeholder="none"></div></div>
+      </div>
+      <div class="sum">
+        <div><span>Size (public)</span><b id="size">—</b></div>
+        <div><span>Entry ≈ oracle</span><b id="entry">—</b></div>
+        <div><span>Liquidation ≈</span><b id="liq">—</b></div>
+        <div><span>Fee 0.08%</span><b id="fee">—</b></div>
+      </div>
+      <button class="go" id="go" disabled>Connect to trade</button>
+      <p class="note">Size, side and entry are public. Margin, stop, target and which note paid are not; the keeper can read them to run your stop and liquidations.</p>
+    </div>
+
+    <div class="hd">Hidden stack</div>
+    <div class="panel stack">
+      <span class="mut" style="font-size:12px">Shielded USDG</span>
+      <div class="big"><span class="rd locked" id="bal">000.00</span></div>
+      <span class="mut" style="font-size:12px" id="balsub">Unlock to read your notes</span>
+      <div class="row"><button class="btn" id="dep" disabled>Deposit</button><button class="btn" id="wd" disabled>Withdraw</button><button class="btn" id="mg" disabled title="Join your two largest notes">Merge</button></div>
+      <div class="notes" id="notes"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="prog" id="prog"><h4 id="progT"></h4><ol id="progL"></ol><p id="progP"></p></div>
+<div class="modal" id="modal"><div><h3 id="mT"></h3><p id="mP"></p><div class="fld"><div class="in"><input id="mIn" inputmode="decimal"><em id="mEm">USDG</em></div></div><div class="fld" id="mToWrap"><label>To</label><div class="in"><input id="mTo" placeholder="0x…"></div></div><div class="row"><button class="btn" id="mNo">Cancel</button><button class="btn solid" id="mOk">Confirm</button></div></div></div>
+
+<script type="importmap">{ "imports": { "ethers": "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js" } }</script>
+<script type="module" src="/js/trade.js?v=1"></script>
+</body>
+</html>
