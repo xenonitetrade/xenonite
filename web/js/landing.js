@@ -67,7 +67,7 @@ const out = $("#demoOut"), btn = $("#demo");
 const line = (s, cls = "") => { out.innerHTML += `\n${cls ? `<span class="${cls}">` : ""}${s}${cls ? "</span>" : ""}`; };
 btn.addEventListener("click", async () => {
   btn.disabled = true; btn.textContent = "Proving…";
-  out.innerHTML = `<span class="mut">$</span> nocta prove close --demo`;
+  out.innerHTML = `<span class="mut">$</span> xenonite prove close --demo`;
   try {
     const t0 = performance.now();
     line("loading prover (bb.js + noir) …", "mut");

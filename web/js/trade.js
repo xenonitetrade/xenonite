@@ -11,7 +11,7 @@ const toUnits = (s, unit) => { s = String(s || "").trim(); if (!/^\d*\.?\d*$/.te
 const short = (a) => a.slice(0, 6) + "…" + a.slice(-4);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-const NOCTA_ABI = ["function deposit(uint256 inner, uint256 amount)", "function depositCap() view returns (uint256)"];
+const POOL_ABI = ["function deposit(uint256 inner, uint256 amount)", "function depositCap() view returns (uint256)"];
 const ERC20_ABI = ["function approve(address,uint256) returns (bool)", "function allowance(address,address) view returns (uint256)", "function balanceOf(address) view returns (uint256)"];
 
 let cfg = null, stats = null, mkt = 0, side = 0;
@@ -20,14 +20,14 @@ let sk = null, pk = null, store = null;
 const tree = new Z.Tree();
 
 // ---------------- local vault (notes + positions), per wallet + key ----------------
-const KEY = () => `nocta:v1:${cfg.chainId}:${cfg.address}:${account}`;
+const KEY = () => `xenonite:v1:${cfg.chainId}:${cfg.address}:${account}`;
 const ser = (o) => JSON.stringify(o, (_, v) => (typeof v === "bigint" ? "n:" + v.toString() : v));
 const de = (s) => JSON.parse(s, (_, v) => (typeof v === "string" && v.startsWith("n:") ? BigInt(v.slice(2)) : v));
 function loadStore() { try { store = de(localStorage.getItem(KEY()) || "null"); } catch { store = null; } store ||= { notes: [], positions: [] }; store.positions ??= []; }
 function saveStore() { try { localStorage.setItem(KEY(), ser(store)); } catch {} }
 // ---------------- backup: the whole vault, encrypted with a key only this wallet's signature can rebuild ----------------
 async function backupKey() {
-  const raw = new TextEncoder().encode(`nocta-backup:${cfg.chainId}:${cfg.address}:${sk.toString(16)}`);
+  const raw = new TextEncoder().encode(`xenonite-backup:${cfg.chainId}:${cfg.address}:${sk.toString(16)}`);
   return crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", raw), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 const b64 = (u8) => btoa(String.fromCharCode(...u8));
@@ -35,10 +35,10 @@ const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function exportBackup() {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await backupKey(), new TextEncoder().encode(ser(store))));
-  const file = { nocta: "backup", v: 1, chainId: cfg.chainId, pool: cfg.address, account, made: new Date().toISOString(), iv: b64(iv), data: b64(data) };
+  const file = { xenonite: "backup", v: 1, chainId: cfg.chainId, pool: cfg.address, account, made: new Date().toISOString(), iv: b64(iv), data: b64(data) };
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: "application/json" }));
-  a.download = `nocta-backup-${account.slice(2, 8).toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `xenonite-backup-${account.slice(2, 8).toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   store.backedUp = store.notes.length + store.positions.length; saveStore(); renderStack();
 }
@@ -56,7 +56,7 @@ function mergeStore(into, from) {
 }
 async function importBackup(fileObj) {
   const f = JSON.parse(await fileObj.text());
-  if (f.nocta !== "backup") throw new Error("That file is not a NOCTA backup");
+  if (f.xenonite !== "backup") throw new Error("That file is not a XENONITE backup");
   if (f.chainId !== cfg.chainId || f.pool.toLowerCase() !== cfg.address.toLowerCase()) throw new Error("This backup belongs to another network or pool");
   let plain;
   try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(f.iv) }, await backupKey(), unb64(f.data)); }
@@ -242,7 +242,7 @@ async function connect() {
 }
 async function unlock() {
   if (!signer) return connect();
-  const msg = `NOCTA spend key\n\nSigning this derives the private key for your NOCTA hidden stack on chain ${cfg.chainId}.\nIt sends no transaction and costs nothing. Only sign it on the NOCTA site.`;
+  const msg = `XENONITE spend key\n\nSigning this derives the private key for your XENONITE hidden stack on chain ${cfg.chainId}.\nIt sends no transaction and costs nothing. Only sign it on the XENONITE site.`;
   const sig = await signer.signMessage(msg);
   sk = F.mod(BigInt(keccak256(sig))); pk = F.pubkey(sk);
   $("#unlock").hidden = true;
@@ -253,7 +253,7 @@ async function unlock() {
 async function deposit(amount) {
   const room = depositRoom();
   if (amount > room.max) throw new Error(`Too much for one deposit: ${room.line}`);
-  const usdg = new Contract(cfg.usdg, ERC20_ABI, signer), n = new Contract(cfg.address, NOCTA_ABI, signer);
+  const usdg = new Contract(cfg.usdg, ERC20_ABI, signer), n = new Contract(cfg.address, POOL_ABI, signer);
   prog("Deposit", 2, "approve USDG in your wallet");
   if ((await usdg.allowance(account, cfg.address)) < amount) await (await usdg.approve(cfg.address, amount)).wait();
   const salt = F.randField();

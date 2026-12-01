@@ -1,4 +1,4 @@
-# Still renders for the NOCTA landing sections (original art).
+# Still renders for the XENONITE landing sections (original art).
 # Run: blender -b -P scenes.py -- <out_dir> [samples]
 # Writes: notes.png (shielded note coins on pedestals), vault.png (keeper vault cube), stack.png (note stack)
 import bpy, bmesh, sys, math, os

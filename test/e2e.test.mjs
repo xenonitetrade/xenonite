@@ -41,7 +41,7 @@ test("every product end to end", { timeout: 3_600_000 }, async () => {
   const plain = async (name, args = []) => { const a = artifact("test/Mocks.sol", name); const c = await new ContractFactory(a.abi, a.bytecode, admin).deploy(...args); await c.waitForDeployment(); return c; };
   const usdg = await plain("MockUSDG");
   const nvdaTok = await plain("MockToken", ["NVDA token", "NVDA", 18]);
-  const gov = await plain("MockToken", ["NOCTA", "NOCTA", 18]);
+  const gov = await plain("MockToken", ["XENONITE", "XENONITE", 18]);
   const router = await plain("MockRouter");
   const btcFeed = await plain("MockFeed", [60_000n * 10n ** 8n]), ethFeed = await plain("MockFeed", [2_000n * 10n ** 8n]), nvdaFeed = await plain("MockFeed", [150n * 10n ** 8n]);
   const keeperSk = F.randField() % ORDER, keeper = mul(keeperSk);

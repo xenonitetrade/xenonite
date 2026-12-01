@@ -1,4 +1,4 @@
-// NOCTA node: indexer + relay + RFQ desk + keeper + static site, one process.
+// XENONITE node: indexer + relay + RFQ desk + keeper + static site, one process.
 //   RPC_URL, DEPLOY_FILE (JSON from scripts/dev.mjs or scripts/deploy-mainnet.mjs), FROM_BLOCK
 //   RELAY_KEY    wallet that sends relayed txs and pays their gas (also runs keeper txs)
 //   KEEPER_KEY   Grumpkin scalar that reads positions, accounts and options
@@ -322,7 +322,7 @@ http.createServer(async (req, res) => {
       "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "credentialless" });
     createReadStream(full).pipe(res);
   } catch (e) { json(res, 500, { error: e.shortMessage || e.message }); }
-}).listen(PORT, env.HOST || "127.0.0.1", () => console.log(`nocta node on :${PORT}${D ? "" : " (no deployment configured)"}`));
+}).listen(PORT, env.HOST || "127.0.0.1", () => console.log(`xenonite node on :${PORT}${D ? "" : " (no deployment configured)"}`));
 
 // ---------------- loops ----------------
 if (provider && D) {

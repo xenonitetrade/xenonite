@@ -4,7 +4,7 @@
 //   THRESHOLD      default 2
 //   KEEPER_PUB     "x,y" of the keeper's Grumpkin key (print it with: node scripts/keeper-key.mjs)
 //   QUOTER_ADDR    address whose key signs dark-RFQ quotes on the server
-//   TOKEN_CA       the $NOCTA token (stake for votes)
+//   TOKEN_CA       the $XENONITE token (stake for votes)
 //   RPC_URL        default https://rpc.mainnet.chain.robinhood.com
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

@@ -267,8 +267,8 @@ export function init(X) {
     const regs = st().registrations?.filter((r) => r.season === X.cfg().ballotSeason) || [];
     const now = X.cfg().now;
     el.innerHTML = `<div class="gov">
-      <div class="stake"><h4>Season ${X.cfg().ballotSeason || "—"}</h4><p class="mut">Stake $NOCTA to get a hidden vote for this season. The stake is public; how you vote is not. Stakes unlock when the season ends.</p>
-        ${X.sk() ? `<div class="in"><input id="gAmt" placeholder="amount"><em>NOCTA</em></div><button class="btn" id="gReg" style="margin-top:10px">Stake & register</button><p class="mut" style="margin-top:8px">${regs.length ? `registered with ${regs.map((r) => (Number(r.weight) / 1e6).toLocaleString()).join(" + ")} votes` : "not registered this season"}</p>
+      <div class="stake"><h4>Season ${X.cfg().ballotSeason || "—"}</h4><p class="mut">Stake $XENONITE to get a hidden vote for this season. The stake is public; how you vote is not. Stakes unlock when the season ends.</p>
+        ${X.sk() ? `<div class="in"><input id="gAmt" placeholder="amount"><em>XENONITE</em></div><button class="btn" id="gReg" style="margin-top:10px">Stake & register</button><p class="mut" style="margin-top:8px">${regs.length ? `registered with ${regs.map((r) => (Number(r.weight) / 1e6).toLocaleString()).join(" + ")} votes` : "not registered this season"}</p>
         <div class="in" style="margin-top:16px"><input id="gText" placeholder="new proposal"></div><button class="btn" id="gProp" style="margin-top:10px">Propose (3 days)</button>` : `<p class="nil">Unlock to take part.</p>`}</div>
       <div class="props">${props.length ? props.map((p) => {
         const t = p.tally.map((x) => Number(x) / 1e6), tot = t[0] + t[1] + t[2] || 1, open = p.end > now, done = st().votes.includes(p.id);

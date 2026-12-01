@@ -1,4 +1,4 @@
-# NOCTA emblem: a glass crescent inside two swept orbit blades, neon edges.
+# XENONITE emblem: a glass crescent inside two swept orbit blades, neon edges.
 # Run: blender -b -P emblem.py -- <out.glb> [preview.png]
 # Named meshes the web uses: Glass (crescent body), Neon (edge tubes), Blade (orbit blades), BladeNeon.
 import bpy, bmesh, sys, math

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOCTA · Private perps on Robinhood Chain</title>
+<title>XENONITE · Private perps on Robinhood Chain</title>
 <meta name="description" content="Trade stocks, ETFs, crypto and commodities with up to 10x on Robinhood Chain. Your margin, stops and balance stay off the public record; every trade is a zero-knowledge proof made in your browser.">
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,17 +15,17 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <header class="nav" id="nav">
-  <a class="logo" href="/"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="#fff" d="M24 4a16 16 0 1 0 15.2 21A13 13 0 1 1 24 4z"/><path fill="none" stroke="#fff" stroke-width="2" d="M3 20c2-9 10-16 21-16M45 20c-2 9-10 16-21 16" opacity=".55"/></svg>NOCTA</a>
+  <a class="logo" href="/"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" d="M24 4l9 8v16l-9 8-9-8V12z"/><path fill="#fff" d="M24 4l9 8v16l-9 8z"/><path fill="none" stroke="#fff" stroke-width="2" d="M3 20c2-9 10-16 21-16M45 20c-2 9-10 16-21 16" opacity=".55"/></svg>XENONITE</a>
   <nav class="links"><a class="on" href="/">Home</a><a href="/trade">Trade</a><a href="#prove">Prove</a><a href="#stack">Pool</a><a href="#keeper">Keeper</a><a href="/docs">Docs</a><a href="/stats">Stats</a></nav>
-  <div class="right"><a href="/trade">Log in</a><a class="sq" id="xlink" href="#" target="_blank" rel="noopener" aria-label="NOCTA on X"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></div>
+  <div class="right"><a href="/trade">Log in</a><a class="sq" id="xlink" href="#" target="_blank" rel="noopener" aria-label="XENONITE on X"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></div>
 </header>
 
 <section class="hero">
   <div class="copy">
     <h1><span>Your Private Gateway</span><span>to Leveraged Markets</span></h1>
-    <p>Trade stocks, crypto and gold with up to 10x from one private balance. NOCTA is Robinhood Chain&rsquo;s trading layer for margin nobody else can read.</p>
+    <p>Trade stocks, crypto and gold with up to 10x from one private balance. XENONITE is Robinhood Chain&rsquo;s trading layer for margin nobody else can read.</p>
   </div>
-  <div class="ca" id="ca" hidden><span>$NOCTA</span><code id="caAddr"></code><button id="caCopy">Copy</button></div>
+  <div class="ca" id="ca" hidden><span>$XENONITE</span><code id="caAddr"></code><button id="caCopy">Copy</button></div>
   <a class="cta" href="/trade">Open Your Account</a>
 </section>
 
@@ -39,7 +39,7 @@
       <div>
         <p class="kick rv"><b>01</b> · Proof in this tab</p>
         <h2 class="big rv" style="--d:1">Make a real zero-knowledge proof, right here</h2>
-        <p class="lead rv" style="--d:2">This runs the same <code>close</code> circuit the terminal uses, with UltraHonk from Aztec's Barretenberg, on your own CPU. Nothing is sent anywhere. It is how every NOCTA trade starts.</p>
+        <p class="lead rv" style="--d:2">This runs the same <code>close</code> circuit the terminal uses, with UltraHonk from Aztec's Barretenberg, on your own CPU. Nothing is sent anywhere. It is how every XENONITE trade starts.</p>
         <button class="btn blue rv" style="--d:3;margin-top:30px" id="demo">Generate a proof</button>
       </div>
       <div class="term rv" style="--d:2">
@@ -158,7 +158,7 @@
       <details><summary>What if I clear my browser?</summary><p>Notes are stored in this browser under your wallet. Positions the keeper closes are rebuilt from the position data; deposits and change notes are not, so keep your browser data while you hold a balance.</p></details>
       <details><summary>Where do prices come from?</summary><p>Chainlink feeds on Robinhood Chain. Trades fill at the feed price when the transaction lands; stops and liquidations close at exactly the oracle price.</p></details>
       <details><summary>Who is on the other side?</summary><p>A house book in USDG. It earns the 0.08% fee on open and close and the margin of liquidated positions, and pays winners. It must hold the full size of every open position in reserve.</p></details>
-      <details><summary>What is $NOCTA?</summary><p>The project token on Robinhood Chain. Its contract address appears on this page once it is live, and nowhere else.</p></details>
+      <details><summary>What is $XENONITE?</summary><p>The project token on Robinhood Chain. Its contract address appears on this page once it is live, and nowhere else.</p></details>
     </div>
   </section>
 
@@ -167,7 +167,7 @@
     <div class="btns rv" style="--d:1"><a class="btn blue" href="/trade">Open Your Account</a><a class="btn" href="/docs">Read the docs</a></div>
   </section>
 
-  <footer class="w foot"><span>© 2026 NOCTA · private perps on Robinhood Chain · company logos only identify the underlying assets; NOCTA is not affiliated with them</span><nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a><a href="#" id="footx" hidden>X</a></nav></footer>
+  <footer class="w foot"><span>© 2026 XENONITE · private perps on Robinhood Chain · company logos only identify the underlying assets; XENONITE is not affiliated with them</span><nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a><a href="#" id="footx" hidden>X</a></nav></footer>
 </main>
 
 <script type="module" src="/js/landing.js?v=3"></script>

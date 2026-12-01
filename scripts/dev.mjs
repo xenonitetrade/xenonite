@@ -1,5 +1,5 @@
 // Local stack: mocks + the whole modular system on a hardhat node, 18 markets seeded from today's
-// Chainlink prices, a funded house, a stock token for Swap, a NOCTA token for Ballot.
+// Chainlink prices, a funded house, a stock token for Swap, a XENONITE token for Ballot.
 // Governance is real but fast for dev: a 1-of-1 Council and a 0s Timelock own everything.
 // Writes data/dev.env and data/deploy.json.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -27,7 +27,7 @@ const seeds = await Promise.all(markets.map(async (m, i) => { try { return (awai
 const plain = async (name, args = []) => { const a = artifact("test/Mocks.sol", name); const c = await new ContractFactory(a.abi, a.bytecode, admin).deploy(...args); await c.waitForDeployment(); return c; };
 const tx = async (p) => (await p).wait();
 const usdg = await plain("MockUSDG");
-const gov = await plain("MockToken", ["NOCTA", "NOCTA", 18]);
+const gov = await plain("MockToken", ["XENONITE", "XENONITE", 18]);
 const router = await plain("MockRouter");
 const feeds = [];
 for (let i = 0; i < markets.length; i++) feeds.push(await (await plain("MockFeed", [seeds[i]])).getAddress());
@@ -58,7 +58,7 @@ const S = await deployAll(admin, {
   },
   log: (s) => console.log(s),
 });
-// the browser test wallet: USDG, NOCTA, stock tokens
+// the browser test wallet: USDG, XENONITE, stock tokens
 const tester = new Wallet(TESTER);
 await tx(usdg.mint(tester.address, 5_000n * 10n ** 6n));
 await tx(gov.mint(tester.address, 10_000n * 10n ** 18n));

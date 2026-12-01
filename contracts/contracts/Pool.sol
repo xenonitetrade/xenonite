@@ -5,7 +5,7 @@ import {Module, IVerifier, IERC20} from "./lib/Common.sol";
 import {Tree} from "./lib/Tree.sol";
 import {Poseidon} from "./lib/Poseidon.sol";
 
-/// @title NOCTA Pool: the shielded USDG pool and the house book.
+/// @title XENONITE Pool: the shielded USDG pool and the house book.
 /// Holds every USDG, the note tree and the nullifier set. Product modules (Perps, Cross, Options,
 /// Credit, Swap) are allow-listed and move value only through the functions in "module API".
 contract Pool is Module {

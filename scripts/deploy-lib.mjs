@@ -1,4 +1,4 @@
-// Deploys the whole NOCTA system with ethers: Poseidon, ten verifiers, every module behind an
+// Deploys the whole XENONITE system with ethers: Poseidon, ten verifiers, every module behind an
 // ERC1967 proxy, the Council multisig and a 48h Timelock that ends up owning everything.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
