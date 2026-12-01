@@ -8,7 +8,7 @@ import { Barretenberg, UltraHonkBackend } from "@aztec/bb.js";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const circ = join(root, "circuits");
 if (!process.argv.includes("--no-compile")) {
-  execFileSync("docker", ["run", "--rm", "-v", `${circ}:/w`, "nocta-nargo", "compile"], { stdio: "inherit" });
+  execFileSync("docker", ["run", "--rm", "-v", `${circ}:/w`, "xenonite-nargo", "compile"], { stdio: "inherit" });
 }
 const out = join(root, "contracts", "contracts", "verifiers");
 const pub = join(root, "web", "zk");

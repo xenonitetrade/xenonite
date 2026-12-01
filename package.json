@@ -5,8 +5,10 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "circuits": "node scripts/circuits.mjs",
     "verifiers": "node scripts/verifiers.mjs",
+    "bundle": "node scripts/bundle.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "node server/main.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
@@ -17,5 +19,6 @@
   },
   "devDependencies": {
     "esbuild": "^0.24.2"
-  }
+  },
+  "description": "Private perps on Robinhood Chain: shielded USDG pool, Noir/UltraHonk proofs made in the browser, relay, keeper."
 }
