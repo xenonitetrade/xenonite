@@ -56,6 +56,7 @@ async function stats() {
     const icon = (s) => LOGO[s] ? `<i class="lg" style="--u:url(/img/logos/${LOGO[s]}.svg)${TINT[s] ? `;--c:${TINT[s]}` : ""}"></i>` : `<i class="lg mono">${s[0]}</i>`;
     const items = c.markets.filter((m) => m.price).map((m) => `<span>${icon(m.symbol)}<b>${m.symbol}</b>${fmt(m.price)}</span>`).join("");
     $("#ticker").innerHTML = items + items;
+    { const b = $("#caCopy"); if (b && b.dataset.ca) b.onclick = () => navigator.clipboard.writeText(b.dataset.ca).then(() => (b.textContent = "Copied")); }
     if (c.token) { $("#ca").hidden = false; $("#caAddr").textContent = c.token.slice(0, 8) + "…" + c.token.slice(-6); $("#caCopy").onclick = () => navigator.clipboard.writeText(c.token).then(() => ($("#caCopy").textContent = "Copied")); }
     if (c.x) { $("#xlink").href = c.x; $("#footx").href = c.x; $("#footx").hidden = false; }
   } catch {}

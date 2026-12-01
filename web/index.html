@@ -8,7 +8,7 @@
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/landing.css?v=8">
+<link rel="stylesheet" href="/css/landing.css?v=9">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -25,7 +25,7 @@
     <h1><span>Your Private Gateway</span><span>to Leveraged Markets</span></h1>
     <p>Trade stocks, crypto and gold with up to 10x from one private balance. XENONITE is Robinhood Chain&rsquo;s trading layer for margin nobody else can read.</p>
   </div>
-  <div class="ca" id="ca" hidden><span>$XENONITE</span><code id="caAddr"></code><button id="caCopy">Copy</button></div>
+  <div class="ca" id="ca"><span>$XENONITE</span><code id="caAddr" title="0xb648a367c2aD920bDBAc3790AEab09eE78Ed3DC7">0xb648a3…ED3DC7</code><button id="caCopy" data-ca="0xb648a367c2aD920bDBAc3790AEab09eE78Ed3DC7">Copy</button></div>
   <a class="cta" href="/trade">Open Your Account</a>
 </section>
 
@@ -158,7 +158,7 @@
       <details><summary>What if I clear my browser?</summary><p>Notes are stored in this browser under your wallet. Press Back up in the terminal to save an encrypted file only your wallet can open; after clearing the browser, Restore brings the balance back. Positions the keeper closes are also rebuilt from the position data.</p></details>
       <details><summary>Where do prices come from?</summary><p>Chainlink feeds on Robinhood Chain. Trades fill at the feed price when the transaction lands; stops and liquidations close at exactly the oracle price.</p></details>
       <details><summary>Who is on the other side?</summary><p>A house book in USDG. It earns the 0.08% fee on open and close and the margin of liquidated positions, and pays winners. It must hold the full size of every open position in reserve.</p></details>
-      <details><summary>What is $XENONITE?</summary><p>The project token on Robinhood Chain. Its contract address appears on this page once it is live, and nowhere else.</p></details>
+      <details><summary>What is $XENONITE?</summary><p>The project token on Robinhood Chain. Contract address on Robinhood Chain: <code>0xb648a367c2aD920bDBAc3790AEab09eE78Ed3DC7</code>. Only trust the address shown on this site and on x.com/xenonitetrade.</p></details>
     </div>
   </section>
 
@@ -170,7 +170,7 @@
   <footer class="w foot"><span>© 2026 XENONITE · private perps on Robinhood Chain · company logos only identify the underlying assets; XENONITE is not affiliated with them</span><nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a><a href="https://x.com/xenonitetrade" id="footx" target="_blank" rel="noopener">X @xenonitetrade</a><a href="https://github.com/xenonitetrade/xenonite" target="_blank" rel="noopener">GitHub</a></nav></footer>
 </main>
 
-<script type="module" src="/js/landing.js?v=3"></script>
+<script type="module" src="/js/landing.js?v=4"></script>
 <script type="module" src="/js/hero.js?v=11"></script>
 </body>
 </html>
