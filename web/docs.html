@@ -76,9 +76,9 @@ withdraw(proof, root, nf[2], recipient, amount, relayFee, change)</pre>
 
     <h2 id="risk">Limits and risks</h2>
     <ul>
-      <li>Not audited. Deposits are capped at 500 USDG.</li>
+      <li>Not audited. One deposit is capped at 500 USDG and the pool at 25,000 USDG of user funds for launch. The Council raises both through the Timelock.</li>
       <li>Chainlink stock feeds update less often outside market hours. Fills use the last feed price.</li>
-      <li>Your notes are stored in your browser. Clearing it loses deposit and change notes.</li>
+      <li>Your notes are stored in your browser. Clearing it loses them, and the funds with them, unless you have a backup. Press Back up in the hidden stack after every deposit or trade: the file is encrypted to your wallet's spend key, and Restore merges it back on any browser after you unlock with the same wallet.</li>
       <li>The relay and keeper are run by the team. The relay cannot alter a proof; if it stops, proofs can be sent from any wallet.</li>
       <li>Through the 48-hour Timelock, the Council can add markets, pause new deposits and trades (withdrawals and closes keep working), change the keeper key, upgrade contracts and withdraw only free house liquidity.</li>
       <li>The RFQ desk and the keeper are run by the team. A bad quote is bounded to 1% from the oracle; a missing keeper delays stops and settlement but cannot take funds.</li>

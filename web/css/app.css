@@ -175,3 +175,4 @@ td.side { font-family: var(--sans); font-weight: 500; }
 .prop .tally { display: flex; gap: 14px; font: 11.5px var(--mono); color: var(--ink2); }
 .prop .vote { display: flex; gap: 6px; }
 @media (max-width: 1100px) { .show, .gov { grid-template-columns: 1fr; } }
+.bkwarn { color: #ffb86b; }

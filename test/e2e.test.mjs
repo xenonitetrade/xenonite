@@ -200,6 +200,15 @@ test("every product end to end", { timeout: 3_600_000 }, async () => {
   assert.equal((await ballot.proposal(pid)).tally[1], vw);
   await assert.rejects(ballot.vote.staticCall((await prove("ballot", vt.inputs)).proof, pid, 1, vw, vt.nf), "one vote per key");
 
+  // ---------- launch cap on user funds ----------
+  const uf = await pool.userFunds();
+  assert.ok(uf > 0n, "deposits are counted");
+  await tx(pool.setTvlCap(uf + usd(5)));
+  await assert.rejects(pool.deposit.staticCall(F.noteInner(pk, F.randField()), usd(6)), "over the TVL cap");
+  await depositNote(usd(5));
+  assert.equal(await pool.userFunds(), uf + usd(5));
+  await tx(pool.setTvlCap(0));
+
   // ---------- governance: Council (2-of-2) -> Timelock 48h -> everything ----------
   const T = S.timelock, T_ = await T.getAddress(), Z = "0x" + "00".repeat(32);
   for (const m of [pool, S.markets, edge, perps, cross, options, credit, swap, ballot]) await tx(m.transferOwnership(T_));

@@ -25,6 +25,8 @@ contract Pool is Module {
     bool public paused;
     uint256 public keeperX;
     uint256 public keeperY;
+    uint256 public userFunds;  // USDG held for notes (deposits in, withdrawals out); checked against tvlCap
+    uint256 public tvlCap;     // 0 = no limit
 
     event Leaf(uint256 indexed index, uint256 leaf, uint256 root);
     event Deposited(uint256 indexed index, uint256 amount);
@@ -40,6 +42,7 @@ contract Pool is Module {
     error HouseShort();
     error NotModule();
     error Paused();
+    error TvlCap();
 
     modifier onlyModule() { if (!isModule[msg.sender]) revert NotModule(); _; }
     modifier live() { if (paused) revert Paused(); _; }
@@ -49,6 +52,7 @@ contract Pool is Module {
         usdg = usdg_; withdrawVerifier = withdrawVerifier_;
         keeperX = kx; keeperY = ky;
         depositCap = 500e6;
+        tvlCap = 25_000e6;
         tree.init();
     }
 
@@ -57,7 +61,9 @@ contract Pool is Module {
     /// @param inner H(pk, salt); the note becomes H(amount, inner)
     function deposit(uint256 inner, uint256 amount) external live {
         if (inner >= P || amount == 0 || amount > depositCap) revert BadArgs();
+        if (tvlCap != 0 && userFunds + amount > tvlCap) revert TvlCap();
         if (!usdg.transferFrom(msg.sender, address(this), amount)) revert BadArgs();
+        userFunds += amount;
         uint256 idx = _insert(Poseidon.h2(amount, inner));
         emit Deposited(idx, amount);
     }
@@ -66,6 +72,7 @@ contract Pool is Module {
         _withdraw(proof, root, nf, uint256(uint160(recipient)), amount, relayFee, changeCm);
         if (amount > 0) _pay(recipient, amount);
         if (relayFee > 0) _pay(msg.sender, relayFee);
+        _out(amount + relayFee);
         emit Withdrawn(recipient, amount, relayFee);
     }
 
@@ -83,11 +90,13 @@ contract Pool is Module {
         _withdraw(proof, root, nf, intent, amount, relayFee, changeCm);
         if (amount > 0) _pay(msg.sender, amount);
         if (relayFee > 0) _pay(relayer, relayFee);
+        _out(amount + relayFee);
     }
 
     /// A module that already sent `amount` USDG here credits it to a new note H(amount, inner).
     function depositFromModule(uint256 inner, uint256 amount) external onlyModule returns (uint256 idx) {
         if (inner >= P || amount == 0) revert BadArgs();
+        userFunds += amount;
         idx = _insert(Poseidon.h2(amount, inner));
         emit Deposited(idx, amount);
     }
@@ -120,6 +129,7 @@ contract Pool is Module {
     function setModule(address m, bool on) external onlyOwner { isModule[m] = on; emit ModuleSet(m, on); }
     function setKeeperKey(uint256 x, uint256 y) external onlyOwner { keeperX = x; keeperY = y; emit KeeperKey(x, y); }
     function setDepositCap(uint256 cap) external onlyOwner { depositCap = cap; }
+    function setTvlCap(uint256 cap) external onlyOwner { tvlCap = cap; }
     function setPaused(bool p) external onlyOwner { paused = p; }
     function setWithdrawVerifier(IVerifier v) external onlyOwner { withdrawVerifier = v; }
     function withdrawHouse(address to, uint256 amount) external onlyOwner {
@@ -160,5 +170,6 @@ contract Pool is Module {
         emit Leaf(idx, leaf, root);
     }
 
+    function _out(uint256 a) internal { userFunds = userFunds > a ? userFunds - a : 0; }
     function _pay(address to, uint256 amount) internal { if (!usdg.transfer(to, amount)) revert BadArgs(); }
 }

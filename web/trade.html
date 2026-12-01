@@ -115,6 +115,8 @@
       <span class="mut" style="font-size:12px" id="balsub">Unlock to read your notes</span>
       <div class="row"><button class="btn" id="dep" disabled>Deposit</button><button class="btn" id="wd" disabled>Withdraw</button><button class="btn" id="mg" disabled title="Join your two largest notes">Merge</button></div>
       <div class="notes" id="notes"></div>
+      <div class="row"><button class="btn" id="bk" disabled title="Download your notes and positions, encrypted to this wallet">Back up</button><button class="btn" id="rs" disabled title="Load a backup file made with this wallet">Restore</button><input type="file" id="rsfile" accept=".json,application/json" hidden></div>
+      <p class="note bkwarn" id="bkwarn" hidden>Your notes live only in this browser. Clearing site data loses them, and the funds with them. Back up after every deposit or trade.</p>
     </div>
   </aside>
 </div>

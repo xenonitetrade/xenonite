@@ -25,6 +25,48 @@ const ser = (o) => JSON.stringify(o, (_, v) => (typeof v === "bigint" ? "n:" + v
 const de = (s) => JSON.parse(s, (_, v) => (typeof v === "string" && v.startsWith("n:") ? BigInt(v.slice(2)) : v));
 function loadStore() { try { store = de(localStorage.getItem(KEY()) || "null"); } catch { store = null; } store ||= { notes: [], positions: [] }; store.positions ??= []; }
 function saveStore() { try { localStorage.setItem(KEY(), ser(store)); } catch {} }
+// ---------------- backup: the whole vault, encrypted with a key only this wallet's signature can rebuild ----------------
+async function backupKey() {
+  const raw = new TextEncoder().encode(`nocta-backup:${cfg.chainId}:${cfg.address}:${sk.toString(16)}`);
+  return crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", raw), "AES-GCM", false, ["encrypt", "decrypt"]);
+}
+const b64 = (u8) => btoa(String.fromCharCode(...u8));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function exportBackup() {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await backupKey(), new TextEncoder().encode(ser(store))));
+  const file = { nocta: "backup", v: 1, chainId: cfg.chainId, pool: cfg.address, account, made: new Date().toISOString(), iv: b64(iv), data: b64(data) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: "application/json" }));
+  a.download = `nocta-backup-${account.slice(2, 8).toLowerCase()}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  store.backedUp = store.notes.length + store.positions.length; saveStore(); renderStack();
+}
+function mergeStore(into, from) {
+  const byKey = (arr, k) => new Map(arr.map((x) => [k(x), x]));
+  const notes = byKey(into.notes, (n) => n.salt.toString());
+  for (const n of from.notes || []) { const o = notes.get(n.salt.toString()); if (!o) into.notes.push(n); else if (n.spent) o.spent = true; }
+  const pos = byKey(into.positions, (p) => String(p.id));
+  for (const p of from.positions || []) { const o = pos.get(String(p.id)); if (!o) into.positions.push(p); else if (!p.open && o.open) Object.assign(o, p); }
+  for (const k of ["options", "loans", "votes", "registrations"]) {
+    into[k] ??= []; const seen = new Set(into[k].map((x) => ser(x)));
+    for (const x of from[k] || []) if (!seen.has(ser(x))) into[k].push(x);
+  }
+  if (!into.cross && from.cross) into.cross = from.cross;
+}
+async function importBackup(fileObj) {
+  const f = JSON.parse(await fileObj.text());
+  if (f.nocta !== "backup") throw new Error("That file is not a NOCTA backup");
+  if (f.chainId !== cfg.chainId || f.pool.toLowerCase() !== cfg.address.toLowerCase()) throw new Error("This backup belongs to another network or pool");
+  let plain;
+  try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(f.iv) }, await backupKey(), unb64(f.data)); }
+  catch { throw new Error(`This backup was made by another wallet (${short(f.account)}). Connect that wallet and unlock first.`); }
+  const before = store.notes.length + store.positions.length;
+  mergeStore(store, de(new TextDecoder().decode(plain)));
+  await syncTree(); await refreshSpent(); await refreshPositions(); saveStore(); renderAll(); P?.render();
+  const added = store.notes.length + store.positions.length - before;
+  alert(added ? `Restored ${added} note${added === 1 ? "" : "s"} and positions from the backup.` : "Nothing new in this backup: everything is already here.");
+}
 const liveNotes = () => store.notes.filter((n) => !n.spent && n.amount > 0n && tree.indexOf(F.note(n.amount, pk, n.salt)) >= 0);
 const balance = () => liveNotes().reduce((s, n) => s + n.amount, 0n);
 
@@ -100,7 +142,9 @@ function renderOrder() {
 }
 function renderStack() {
   const on = !!sk;
-  ["#dep", "#wd", "#mg"].forEach((s) => ($(s).disabled = !on));
+  ["#dep", "#wd", "#mg", "#bk", "#rs"].forEach((s) => ($(s).disabled = !on));
+  const unsaved = on && store.notes.length + store.positions.length > (store.backedUp || 0) && liveNotes().length > 0;
+  $("#bkwarn").hidden = !unsaved;
   const bal = $("#bal");
   if (!on) { bal.className = "rd locked"; bal.textContent = "000.00"; $("#balsub").textContent = account ? "Sign once to derive your spend key" : "Connect a wallet"; $("#notes").innerHTML = ""; return; }
   const notes = liveNotes();
@@ -207,6 +251,8 @@ async function unlock() {
   renderAll(); Z.warm();
 }
 async function deposit(amount) {
+  const room = depositRoom();
+  if (amount > room.max) throw new Error(`Too much for one deposit: ${room.line}`);
   const usdg = new Contract(cfg.usdg, ERC20_ABI, signer), n = new Contract(cfg.address, NOCTA_ABI, signer);
   prog("Deposit", 2, "approve USDG in your wallet");
   if ((await usdg.allowance(account, cfg.address)) < amount) await (await usdg.approve(cfg.address, amount)).wait();
@@ -291,9 +337,22 @@ $("#go").onclick = guard(async () => {
   if (o && balance() < o.margin + o.fee) { const a = await ask("Deposit USDG", "Deposits are public. Everything after the deposit is a proof.", { max: o.margin + o.fee + USD }); if (a) await deposit(a.amount); return; }
   await openPosition();
 });
-$("#dep").onclick = guard(async () => { const a = await ask("Deposit USDG", `Up to ${fmtUsd(cfg.depositCap, 0)} USDG per deposit. The amount is public; what you do with it next is not.`); if (a) await deposit(a.amount); });
+function depositRoom() {
+  const per = BigInt(cfg.depositCap), tvl = BigInt(cfg.tvlCap || 0);
+  if (!tvl) return { max: per, line: `Up to ${fmtUsd(per, 0)} USDG per deposit.` };
+  const left = tvl > BigInt(cfg.userFunds || 0) ? tvl - BigInt(cfg.userFunds || 0) : 0n;
+  return { max: left < per ? left : per, line: `Up to ${fmtUsd(per, 0)} USDG per deposit; ${fmtUsd(left, 0)} of the ${fmtUsd(tvl, 0)} USDG launch cap is left.` };
+}
+$("#dep").onclick = guard(async () => {
+  const r = depositRoom();
+  if (r.max === 0n) throw new Error("The pool is at its launch cap. The Council raises it as the protocol proves itself.");
+  const a = await ask("Deposit USDG", `${r.line} The amount is public; what you do with it next is not.`); if (a) await deposit(a.amount);
+});
 $("#wd").onclick = guard(async () => { const a = await ask("Withdraw", "Proved in your browser and sent by the relay, so the withdrawal does not link to your deposit wallet. Any address works.", { to: true, max: balance() }); if (a) await withdraw(a.amount, getAddress(a.to)); });
 $("#mg").onclick = guard(merge);
+$("#bk").onclick = guard(exportBackup);
+$("#rs").onclick = () => $("#rsfile").click();
+$("#rsfile").onchange = guard(async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await importBackup(f); });
 $("#tabPos").onclick = (e) => { const b = e.target.closest("[data-close]"); if (b) guard(closePosition)(Number(b.dataset.close)); };
 const TABS = { pos: "#tabPos", cross: "#tabCross", opt: "#tabOpt", loan: "#tabLoan", show: "#tabShow", gov: "#tabGov", tape: "#tabTape" };
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {

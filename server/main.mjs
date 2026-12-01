@@ -45,8 +45,9 @@ let chain = { chainId: null, markets: [], house: "0", reserved: "0", volume: "0"
 
 async function refreshChain() {
   const p = C.pool;
-  const [net, n, house, reserved, volume, fees, k, head, season, bs] = await Promise.all([
+  const [net, n, house, reserved, volume, fees, k, head, season, bs, depositCap, tvlCap, userFunds] = await Promise.all([
     provider.getNetwork(), C.markets.count(), p.house(), p.reserved(), p.volume(), p.fees(), p.keeper(), provider.getBlockNumber(), C.edge.season(), C.ballot.season(),
+    p.depositCap(), p.tvlCap(), p.userFunds(),
   ]);
   const markets = [];
   for (let i = 0; i < Number(n); i++) {
@@ -56,7 +57,8 @@ async function refreshChain() {
     markets.push({ id: i, symbol: m.symbol, live: m.live, volBps: Number(m.volBps), price });
   }
   const now = (await provider.getBlock("latest")).timestamp;
-  chain = { now, chainId: Number(net.chainId), markets, house: house.toString(), reserved: reserved.toString(), volume: volume.toString(), fees: fees.toString(), keeper: { x: k[0].toString(), y: k[1].toString() }, head, season: season.toString(), ballotSeason: Number(bs) };
+  chain = { now, chainId: Number(net.chainId), markets, house: house.toString(), reserved: reserved.toString(), volume: volume.toString(), fees: fees.toString(), keeper: { x: k[0].toString(), y: k[1].toString() }, head, season: season.toString(), ballotSeason: Number(bs),
+    depositCap: depositCap.toString(), tvlCap: tvlCap.toString(), userFunds: userFunds.toString() };
 }
 
 const str = (o) => JSON.parse(JSON.stringify(o, (_, v) => (typeof v === "bigint" ? v.toString() : v)));
@@ -271,7 +273,7 @@ http.createServer(async (req, res) => {
       now: chain.now, chainId: chain.chainId, keeper: chain.keeper, markets: chain.markets, addresses: D ? Object.fromEntries(MODS.map((m) => [m, D[m]]).concat([["usdg", D.usdg], ["token", D.token], ["council", D.council], ["timelock", D.timelock]])) : null,
       address: D?.pool || null, usdg: D?.usdg || null, relay: relayAddr, token: env.TOKEN_CA || null, x: env.X_URL || null, rfq: !!quoter,
       season: chain.season, ballotSeason: chain.ballotSeason, swapTokens: D?.swapTokens || [], ethMarket: D?.ethMarket ?? 1,
-      feeBps: 8, maxLev: 10, mmBps: 500, imBps: 1000, minMargin: "10000", depositCap: "500000000",
+      feeBps: 8, maxLev: 10, mmBps: 500, imBps: 1000, minMargin: "10000", depositCap: chain.depositCap || "500000000", tvlCap: chain.tvlCap || "0", userFunds: chain.userFunds || "0",
     });
     if (p === "/api/sync") { const from = Math.max(0, Number(q.from || 0)); return json(res, 200, { from, leaves: S.leaves.slice(from, from + 5000), total: S.leaves.length, block: S.block - 1 }); }
     if (p === "/api/closed") return json(res, 200, { leaves: S.closed });
