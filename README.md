@@ -7,7 +7,7 @@ Aztec's Barretenberg) built in the trader's browser, sent on chain by a relay, a
 before the pool inserts new notes. A block explorer sees the market, side, size and entry of a trade; margin, stop,
 target, owner and which note paid stay inside the proof.
 
-Site: https://xenonite.trade
+Site: https://xenonite.trade · X: https://x.com/xenonitetrade
 
 > Early software. Not audited. At launch deposits are capped at 500 USDG each and 25,000 USDG for the whole pool.
 
