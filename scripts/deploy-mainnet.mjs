@@ -16,7 +16,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const env = process.env;
 const USDG = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
 const ROUTER = "0x8876789976dEcBfCbBbe364623C63652db8C0904";   // Uniswap Universal Router
-const V3_FACTORY = "0x5d82735936c6Cd5DE57cC3c1A799f6B2E6F933Df";
+const V3_FACTORY = "0x1f7d7550b1b028f7571e69a784071f0205fd2efa";   // UniswapV3Factory (developers.uniswap.org, Robinhood Chain)
 const VOL = { BTC: 6000, ETH: 7000, LINK: 9000, SPY: 1800, QQQ: 2200, GLD: 1600, SLV: 3000, USO: 3500 };
 // candidate stock tokens and their v3 fee tiers against USDG (checked against the factory below)
 const SWAP = { NVDA: ["0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC", 500], TSLA: ["0x322F0929c4625eD5bAd873c95208D54E1c003b2d", 3000], AMZN: ["0x12f190a9F9d7D37a250758b26824B97CE941bF54", 3000],
