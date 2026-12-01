@@ -19,7 +19,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; height: clamp(64px, 9.6vw, 112px); padding: 0 3.5vw; transition: background .4s, height .4s; }
 .nav.solid { background: rgba(4,5,9,.78); backdrop-filter: blur(14px); height: 72px; }
 .logo { display: flex; align-items: center; gap: .7vw; font: 500 clamp(18px, 2.15vw, 30px)/1 var(--sans); letter-spacing: -.01em; }
-.logo svg { width: clamp(30px, 3.4vw, 48px); height: auto; }
+.logo svg { width: clamp(40px, 4.2vw, 60px); height: auto; }
 .links { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: clamp(8px, 1.3vw, 22px); }
 .links a { white-space: nowrap; padding: clamp(6px, .75vw, 11px) clamp(12px, 1.25vw, 20px); border-radius: clamp(6px, .8vw, 12px); font-size: clamp(13px, 1.3vw, 18px); color: #eceae4; transition: background .2s, color .2s; }
 .links a:hover { background: rgba(255,255,255,.08); }
