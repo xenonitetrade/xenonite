@@ -32,6 +32,32 @@ pub fn pos_commit(inner: Field, market: Field, side: Field, notional: Field, ent
     h3(inner, h3(market, side, notional), entry)
 }
 
+// ---- tags for the newer products ----
+pub global D_LOAN: Field = 5;
+pub global D_OPT: Field = 6;
+pub global D_VOTE: Field = 7;
+pub global D_CARD: Field = 8;
+pub global D_ACC: Field = 9;
+pub global D_CLOSED: Field = 10;
+
+// a cross-margin account: hidden collateral owned by pk
+pub fn acc_inner(collateral: Field, pk: Field, salt: Field) -> Field { h2(D_ACC, h3(collateral, pk, salt)) }
+// an option or a loan: an owner tag that hides the key
+pub fn owner_tag(domain: Field, pk: Field, salt: Field) -> Field { h3(domain, pk, salt) }
+// a closed perp, as recorded for Edge Cards
+pub fn closed_leaf(commit: Field, pnl_abs: Field, pnl_neg: Field) -> Field { h3(D_CLOSED, commit, h2(pnl_abs, pnl_neg)) }
+
+// signed value helpers: (abs, neg) pairs with neg in {0,1}
+pub fn bit(b: Field) { assert((b == 0) | (b == 1)); }
+// a + s, where s is signed; asserts the result is not negative
+pub fn add_signed(a: u64, abs: u64, neg: Field) -> u64 {
+    if neg == 0 { a + abs } else { assert(a >= abs, "negative"); a - abs }
+}
+// a + s >= b, with s signed (no underflow)
+pub fn ge_signed(a: u64, abs: u64, neg: Field, b: u64) -> bool {
+    if neg == 0 { a + abs >= b } else { a >= b + abs }
+}
+
 pub fn u64_of(x: Field) -> u64 {
     let v = x as u64;
     assert(v as Field == x, "out of range");

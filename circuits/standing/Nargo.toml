@@ -1,0 +1,5 @@
+[package]
+name = "standing"
+type = "bin"
+[dependencies]
+nocta_lib = { path = "../lib" }

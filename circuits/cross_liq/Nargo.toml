@@ -1,0 +1,5 @@
+[package]
+name = "cross_liq"
+type = "bin"
+[dependencies]
+nocta_lib = { path = "../lib" }

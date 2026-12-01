@@ -1,2 +1,2 @@
 [workspace]
-members = ["lib", "withdraw", "open", "close"]
+members = ["lib", "withdraw", "open", "close", "cross", "cross_liq", "option_buy", "option_settle", "credit", "ballot", "standing"]

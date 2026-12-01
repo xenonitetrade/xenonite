@@ -6,7 +6,7 @@ let api;
 const cache = new Map();
 
 export async function loadCircuits(getJson) {
-  for (const name of ["withdraw", "open", "close"]) {
+  for (const name of ["withdraw", "open", "close", "cross", "cross_liq", "option_buy", "option_settle", "credit", "ballot", "standing"]) {
     if (!cache.has(name)) cache.set(name, await getJson(name));
   }
 }

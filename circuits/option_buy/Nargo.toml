@@ -1,0 +1,5 @@
+[package]
+name = "option_buy"
+type = "bin"
+[dependencies]
+nocta_lib = { path = "../lib" }

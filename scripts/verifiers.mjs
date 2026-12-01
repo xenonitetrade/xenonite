@@ -15,12 +15,12 @@ const pub = join(root, "web", "zk");
 mkdirSync(out, { recursive: true });
 mkdirSync(pub, { recursive: true });
 const api = await Barretenberg.new();
-for (const name of ["withdraw", "open", "close"]) {
+for (const name of ["withdraw", "open", "close", "cross", "cross_liq", "option_buy", "option_settle", "credit", "ballot", "standing"]) {
   const prog = JSON.parse(readFileSync(join(circ, "target", name + ".json"), "utf8"));
   const be = new UltraHonkBackend(prog.bytecode, api);
   const vk = await be.getVerificationKey({ verifierTarget: "evm" });
   let sol = await be.getSolidityVerifier(vk, { verifierTarget: "evm" });
-  const Name = name[0].toUpperCase() + name.slice(1);
+  const Name = name.split("_").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
   sol = sol.replace(/contract HonkVerifier is/, `contract ${Name}Verifier is`);
   writeFileSync(join(out, `${Name}Verifier.sol`), sol);
   copyFileSync(join(circ, "target", name + ".json"), join(pub, name + ".json"));

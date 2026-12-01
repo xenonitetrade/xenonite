@@ -3,6 +3,7 @@ export * as F from "./field.js";
 export { mul as gmul } from "./grumpkin.js";
 export { Tree } from "./tree.js";
 export { buildWithdraw, buildOpen, buildClose } from "./client.js";
+export * as Px from "./products.js";
 import { Noir } from "@noir-lang/noir_js";
 import { Barretenberg, UltraHonkBackend } from "@aztec/bb.js";
 

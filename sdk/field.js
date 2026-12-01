@@ -38,3 +38,24 @@ export function pnlOf(side, notional, entry, exit) {
   const neg = (side === 0) !== up && abs !== 0n;
   return { abs, neg };
 }
+
+// ---- newer products (must match circuits/lib) ----
+export const D_LOAN = 5n, D_OPT = 6n, D_VOTE = 7n, D_CARD = 8n, D_ACC = 9n, D_CLOSED = 10n, IM_BPS = 1000n;
+export const accInner = (collateral, pk, salt) => h2(D_ACC, h3(collateral, pk, salt));
+export const ownerTag = (domain, pk, salt) => h3(domain, pk, salt);
+export const closedLeaf = (commit, pnlAbs, pnlNeg) => h3(D_CLOSED, commit, h2(pnlAbs, pnlNeg ? 1n : 0n));
+export const optionTerms = (market, kind, strike, expiry, notional) => h3(h3(market, kind, strike), expiry, notional);
+export const voterLeaf = (pk, weight) => h3(D_VOTE, pk, weight);
+export function payoff(kind, strike, notional, s) {
+  strike = BigInt(strike); notional = BigInt(notional); s = BigInt(s);
+  let p = 0n;
+  if (Number(kind) === 0 && s > strike) p = (notional * (s - strike)) / strike;
+  if (Number(kind) === 1 && s < strike) p = (notional * (strike - s)) / strike;
+  return p > notional ? notional : p;
+}
+/// signed add on {abs, neg}
+export function sadd(a, b) {
+  if (a.neg === b.neg) return { abs: a.abs + b.abs, neg: a.neg && a.abs + b.abs !== 0n };
+  if (a.abs >= b.abs) return { abs: a.abs - b.abs, neg: a.neg && a.abs !== b.abs };
+  return { abs: b.abs - a.abs, neg: b.neg };
+}

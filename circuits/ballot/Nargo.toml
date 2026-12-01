@@ -1,0 +1,5 @@
+[package]
+name = "ballot"
+type = "bin"
+[dependencies]
+nocta_lib = { path = "../lib" }
