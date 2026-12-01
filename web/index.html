@@ -8,7 +8,7 @@
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/landing.css?v=2">
+<link rel="stylesheet" href="/css/landing.css?v=4">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -16,7 +16,7 @@
 
 <header class="nav" id="nav">
   <a class="logo" href="/"><svg viewBox="0 0 48 40" aria-hidden="true"><path fill="#fff" d="M24 4a16 16 0 1 0 15.2 21A13 13 0 1 1 24 4z"/><path fill="none" stroke="#fff" stroke-width="2" d="M3 20c2-9 10-16 21-16M45 20c-2 9-10 16-21 16" opacity=".55"/></svg>NOCTA</a>
-  <nav class="links"><a class="on" href="/">Home</a><a href="/trade">Trade</a><a href="#stack">Stack</a><a href="#keeper">Keeper</a><a href="/docs">Docs</a><a href="/stats">Stats</a></nav>
+  <nav class="links"><a class="on" href="/">Home</a><a href="/trade">Trade</a><a href="#prove">Prove</a><a href="#stack">Pool</a><a href="#keeper">Keeper</a><a href="/docs">Docs</a><a href="/stats">Stats</a></nav>
   <div class="right"><a href="/trade">Log in</a><a class="sq" id="xlink" href="#" target="_blank" rel="noopener" aria-label="NOCTA on X"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></div>
 </header>
 
@@ -30,27 +30,44 @@
 </section>
 
 <main class="below">
+  <div class="ticker" aria-label="Live oracle prices"><div class="tk" id="ticker"></div></div>
+
   <section class="statement w"><p id="stmt">Everyone sees the trade. Nobody sees <span class="hid">your</span> <span class="hid">margin.</span> Every order is a proof your browser makes, sent by a relay, settled on Robinhood Chain.</p></section>
 
-  <section class="sec w" id="stack">
+  <section class="sec w" id="prove">
     <div class="split">
       <div>
-        <p class="kick rv"><b>01</b> · Hidden stack</p>
-        <h2 class="big rv" style="--d:1">Your balance is a set of notes only you can open</h2>
-        <p class="lead rv" style="--d:2">A deposit turns USDG into a note: a Poseidon2 hash in a Merkle tree. The chain sees that a note exists. It never sees whose it is or what it holds.</p>
-        <div class="facts rv" style="--d:3">
-          <div><span>Deposit</span><b>public amount</b></div>
-          <div><span>Your balance</span><span class="rd" style="--d:1">0,000.00 USDG</span></div>
-          <div><span>Which note paid</span><span class="rd" style="--d:2">note ######</span></div>
-          <div><span>Spend key</span><b>one wallet signature</b></div>
-        </div>
+        <p class="kick rv"><b>01</b> · Proof in this tab</p>
+        <h2 class="big rv" style="--d:1">Make a real zero-knowledge proof, right here</h2>
+        <p class="lead rv" style="--d:2">This runs the same <code>close</code> circuit the terminal uses, with UltraHonk from Aztec's Barretenberg, on your own CPU. Nothing is sent anywhere. It is how every NOCTA trade starts.</p>
+        <button class="btn blue rv" style="--d:3;margin-top:30px" id="demo">Generate a proof</button>
       </div>
-      <div class="art rv" style="--d:2" data-par><img src="/img/art/notes.jpg" alt="Shielded notes resting on dark pedestals" loading="lazy"><span class="tag">note · H(amount, H(pk, salt))</span></div>
+      <div class="term rv" style="--d:2">
+        <div class="tbar"><i></i><i></i><i></i><b>close.json · ultrahonk</b></div>
+        <pre id="demoOut"><span class="mut">$</span> waiting for you to press the button
+<span class="mut">circuit</span>   close · 2^12 rows · 13 public inputs
+<span class="mut">proves</span>    position opening, PnL, payout note
+<span class="mut">keeps</span>     margin · owner key · stop · target</pre>
+      </div>
     </div>
   </section>
 
+  <section class="sec w" id="stack">
+    <p class="kick rv"><b>02</b> · The pool</p>
+    <h2 class="big rv" style="--d:1">Your balance is a set of notes in one shared tree</h2>
+    <p class="lead rv" style="--d:2">Each deposit becomes a leaf: <code>H(amount, H(pk, salt))</code>. Spending one proves a path to a recent root and publishes a nullifier, never the leaf itself.</p>
+    <div class="treeart rv" style="--d:2" data-par><img src="/img/art/tree.jpg" alt="A glass Merkle tree with one proof path lit from a note to the root" loading="lazy">
+      <span class="lbl l1">root · last 64 kept</span><span class="lbl l2">your note</span><span class="lbl l3">siblings: the only data your proof needs</span></div>
+    <dl class="ledger rv" style="--d:3">
+      <div><dt>Notes in the tree</dt><dd data-count="notes">0</dd></div>
+      <div><dt>Nullifiers spent</dt><dd data-count="nullifiers">0</dd></div>
+      <div><dt>Tree depth</dt><dd>20</dd></div>
+      <div><dt>Capacity</dt><dd>1,048,576</dd></div>
+    </dl>
+  </section>
+
   <section class="sec w">
-    <p class="kick rv"><b>02</b> · The public record</p>
+    <p class="kick rv"><b>03</b> · The public record</p>
     <h2 class="big rv" style="--d:1">What a block explorer shows when you open a position</h2>
     <div class="record rv" style="--d:2">
       <div class="bar"><span>Opened #418 · tx 0x7c1e…a09b</span><span>sent by the relay, not your wallet</span></div>
@@ -64,42 +81,54 @@
     </div>
   </section>
 
-  <section class="sec w" id="how">
-    <p class="kick rv"><b>03</b> · How it works</p>
-    <h2 class="big rv" style="--d:1">Four steps, one proof each</h2>
-    <div class="steps" id="steps">
-      <div class="step rv" style="--d:1"><span class="n">01</span><h3>Deposit</h3><p>USDG enters the pool as a note. The deposit is public; everything after it is a proof.</p><code>approve · deposit</code></div>
-      <div class="step rv" style="--d:2"><span class="n">02</span><h3>Prove</h3><p>Your browser proves you hold enough and builds the order. The key never leaves the tab.</p><code>noir · ultrahonk</code></div>
-      <div class="step rv" style="--d:3"><span class="n">03</span><h3>Relay</h3><p>The relay sends the proof and pays gas. It cannot change a single field of it.</p><code>verifier · ~3M gas</code></div>
-      <div class="step rv" style="--d:4"><span class="n">04</span><h3>Exit anywhere</h3><p>Close, or let the keeper run your stop. Payouts are new notes locked to your key.</p><code>close · withdraw</code></div>
+  <section class="sec w" id="flow">
+    <p class="kick rv"><b>04</b> · The path of an order</p>
+    <h2 class="big rv" style="--d:1">From your tab to the chain in four hops</h2>
+    <div class="flow" id="flowEl">
+      <svg class="wire" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="5" x2="1000" y2="5" class="w0"/><line x1="0" y1="5" x2="1000" y2="5" class="w1" id="wire"/></svg>
+      <div class="hop rv" style="--d:1"><span class="dot"></span><h3>Your browser</h3><p>Derives the spend key from one signature, picks notes, builds the witness and proves.</p><code>a few seconds · web worker</code></div>
+      <div class="hop rv" style="--d:2"><span class="dot"></span><h3>Relay</h3><p>Simulates first, then sends the proof and pays gas. It can delay, never edit.</p><code>POST /api/relay</code></div>
+      <div class="hop rv" style="--d:3"><span class="dot"></span><h3>Verifier + pool</h3><p>Checks the root, the nullifiers, the Chainlink price and the proof, then inserts the new notes.</p><code>~3.1–3.5M gas</code></div>
+      <div class="hop rv" style="--d:4"><span class="dot"></span><h3>Keeper</h3><p>Reads the encrypted half, watches the oracle and proves your stop or a liquidation.</p><code>payout locked to your key</code></div>
+    </div>
+  </section>
+
+  <section class="sec w" id="circuits">
+    <p class="kick rv"><b>05</b> · Three circuits</p>
+    <h2 class="big rv" style="--d:1">Everything the pool accepts is one of these proofs</h2>
+    <div class="cards">
+      <div class="card rv" style="--d:1"><span class="tag2">withdraw</span><h3>Leave to any address</h3><p>Spend up to two notes, pay a recipient and the relay, keep the change as a new note. Also merges notes.</p><dl><dt>Public inputs</dt><dd>7</dd><dt>Circuit</dt><dd>2^14</dd><dt>Gas</dt><dd>~3.3M</dd></dl></div>
+      <div class="card rv" style="--d:2"><span class="tag2">open</span><h3>Margin nobody sees</h3><p>Fund margin and fee from your notes, check 1x–10x leverage, commit the position and encrypt it to the keeper in-circuit.</p><dl><dt>Public inputs</dt><dd>19</dd><dt>Circuit</dt><dd>2^14</dd><dt>Gas</dt><dd>~3.45M</dd></dl></div>
+      <div class="card rv" style="--d:3"><span class="tag2">close</span><h3>Owner, stop or liquidation</h3><p>Open the commitment, settle PnL against the house and mint the payout as a note only the owner can spend.</p><dl><dt>Public inputs</dt><dd>13</dd><dt>Circuit</dt><dd>2^12</dd><dt>Gas</dt><dd>~3.1M</dd></dl></div>
     </div>
   </section>
 
   <section class="sec w" id="keeper">
-    <div class="split flip">
-      <div class="art rv" data-par><img src="/img/art/vault.jpg" alt="A vault cube with a crescent lock" loading="lazy"><span class="tag">keeper key · grumpkin</span></div>
+    <div class="split">
       <div>
-        <p class="kick rv"><b>04</b> · The keeper</p>
+        <p class="kick rv"><b>06</b> · The keeper</p>
         <h2 class="big rv" style="--d:1">Private from the chain. Not from the keeper.</h2>
-        <p class="lead rv" style="--d:2">Stops and liquidations need someone who can read your margin. The open circuit encrypts it to the keeper and proves it did, so nobody can hide from liquidation. The keeper still cannot move your money: every payout note is locked to your key.</p>
-        <div class="warn rv" style="--d:3"><b>Early software.</b> Not audited. Deposits are capped at 500 USDG. Chainlink stock feeds go quiet when markets close. Your notes live in this browser, so keep its data.</div>
+      </div>
+      <div>
+        <p class="lead rv" style="--d:1;margin-top:0">Stops and liquidations need someone who can read your margin. The open circuit encrypts it to the keeper's Grumpkin key and proves it did, so nobody can hide from liquidation. The keeper still cannot move your money: every payout note is locked to your key.</p>
+        <div class="warn rv" style="--d:2"><b>Early software.</b> Not audited. Deposits are capped at 500 USDG. Chainlink stock feeds go quiet when markets close. Your notes live in this browser, so keep its data.</div>
       </div>
     </div>
   </section>
 
   <section class="sec w">
-    <p class="kick rv"><b>05</b> · Live</p>
+    <p class="kick rv"><b>07</b> · Live</p>
     <h2 class="big rv" style="--d:1">Read straight from the contract</h2>
     <dl class="ledger rv" style="--d:2">
-      <div><dt>Shielded notes</dt><dd data-count="notes">0</dd></div>
       <div><dt>Proofs verified</dt><dd data-count="proofs">0</dd></div>
       <div><dt>Volume, USDG</dt><dd data-count="volume">0</dd></div>
+      <div><dt>Open positions</dt><dd data-count="open">0</dd></div>
       <div><dt>Free house liquidity</dt><dd data-count="free">0</dd></div>
     </dl>
   </section>
 
   <section class="sec w faq">
-    <p class="kick rv"><b>06</b> · FAQ</p>
+    <p class="kick rv"><b>08</b> · FAQ</p>
     <h2 class="big rv" style="--d:1">Questions</h2>
     <div class="rv" style="--d:2;margin-top:40px">
       <details open><summary>Do I need to trust the relay?</summary><p>Only for liveness. A proof binds the recipient, amounts and every order field, so the relay can delay a transaction but cannot change it. If it is down, the same proof can be sent from any wallet.</p></details>
@@ -111,15 +140,14 @@
   </section>
 
   <section class="final w">
-    <img class="rv" src="/img/art/stack.jpg" alt="" loading="lazy">
-    <h2 class="big rv" style="--d:1">Trade where nobody can read your book</h2>
-    <div class="btns rv" style="--d:2"><a class="btn blue" href="/trade">Open Your Account</a><a class="btn" href="/docs">Read the docs</a></div>
+    <h2 class="big rv">Trade where nobody can read your book</h2>
+    <div class="btns rv" style="--d:1"><a class="btn blue" href="/trade">Open Your Account</a><a class="btn" href="/docs">Read the docs</a></div>
   </section>
 
   <footer class="w foot"><span>© 2026 NOCTA · private perps on Robinhood Chain</span><nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a><a href="#" id="footx" hidden>X</a></nav></footer>
 </main>
 
-<script type="module" src="/js/landing.js?v=1"></script>
-<script type="module" src="/js/hero.js?v=6"></script>
+<script type="module" src="/js/landing.js?v=2"></script>
+<script type="module" src="/js/hero.js?v=9"></script>
 </body>
 </html>
