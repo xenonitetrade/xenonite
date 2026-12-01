@@ -41,7 +41,7 @@ def mat(name, color, emit=0.0, rough=0.08, metal=0.0, trans=0.0):
 M_GLASS = mat("GlassMat", (0.04, 0.06, 0.16), rough=0.05, metal=0.3, trans=0.3)
 M_NEON = mat("NeonMat", (0.15, 0.28, 1.0), emit=16)
 
-def smooth_outline(pts, iters=2):
+def smooth_outline(pts, iters=3):
     """Chaikin corner cutting so the traced outline reads as smooth curves"""
     for _ in range(iters):
         out = []
@@ -65,13 +65,13 @@ for k, shape in enumerate(SHAPES):
     me = bpy.data.meshes.new(f"G{k}"); bm.to_mesh(me); bm.free()
     g = bpy.data.objects.new(f"G{k}", me); scn.collection.objects.link(g)
     sol = g.modifiers.new("t", "SOLIDIFY"); sol.thickness = 0.07; sol.offset = 0
-    bv = g.modifiers.new("b", "BEVEL"); bv.width = 0.012; bv.segments = 3; bv.limit_method = "ANGLE"
+    bv = g.modifiers.new("b", "BEVEL"); bv.width = 0.02; bv.segments = 5; bv.limit_method = "ANGLE"
     select_only(g); bpy.ops.object.modifier_apply(modifier="t"); bpy.ops.object.modifier_apply(modifier="b")
     for pf in g.data.polygons: pf.use_smooth = True
     g.data.materials.append(M_GLASS)
     glass_parts.append(g)
     # neon tube along the front outline
-    cu = bpy.data.curves.new(f"N{k}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.0032; cu.bevel_resolution = 3
+    cu = bpy.data.curves.new(f"N{k}", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = 0.0032; cu.bevel_resolution = 5
     sp = cu.splines.new("POLY"); sp.points.add(len(pts) - 1)
     for i, p in enumerate(pts): sp.points[i].co = (p.x, p.y, 0.037, 1)
     sp.use_cyclic_u = True

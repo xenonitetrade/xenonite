@@ -11,7 +11,7 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 const canvas = document.getElementById("gl");
 const still = new URLSearchParams(location.search).has("still");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.setClearColor(0x040509, 1);
@@ -31,26 +31,30 @@ const glow = new THREE.PointLight(0x2f45ff, 5, 5, 2); glow.position.set(0, 0.4, 
 scene.add(new THREE.AmbientLight(0x050a1c, 0.25));
 
 // ---------- bars: one capsule, stretched per instance in the vertex shader ----------
-const R = 0.165, ROWH = R * 1.94;
-const cap = new THREE.CapsuleGeometry(R, 1, 6, 16); cap.rotateZ(Math.PI / 2); // axis along x, caps at |x|>=0.5
+const R = 0.15, ROWH = R * 2.08;
+const cap = new THREE.CapsuleGeometry(R, 1, 8, 20); cap.rotateZ(Math.PI / 2); // axis along x, caps at |x|>=0.5
 const barMat = new THREE.MeshStandardMaterial({ color: 0x1a2a52, roughness: 0.34, metalness: 0.45 });
 barMat.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader
     .replace("#include <common>", "#include <common>\nattribute float aLen;")
     .replace("#include <begin_vertex>", "vec3 transformed = vec3(position);\ntransformed.x += sign(position.x) * (aLen - 1.0) * 0.5;");
 };
-const ROWS = 48, PER = 5;
-const bars = new THREE.InstancedMesh(cap, barMat, ROWS * PER * 2);
-const aLen = new Float32Array(ROWS * PER * 2);
+const ROWS = 44, LAYERS = 3, SEGS = 6;
+const N = ROWS * 2 * LAYERS * SEGS;
+const bars = new THREE.InstancedMesh(cap, barMat, N);
+const aLen = new Float32Array(N);
 cap.setAttribute("aLen", new THREE.InstancedBufferAttribute(aLen, 1));
 bars.frustumCulled = false; // instances are stretched in the shader, so the computed bounds are wrong
 scene.add(bars);
 const seed = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const rowData = [];
 for (let r = 0; r < ROWS; r++) {
-  const y = (r - (ROWS - 1) / 2) * ROWH;
-  for (const s of [-1, 1]) for (let k = 0; k < PER; k++) {
-    rowData.push({ y: y + k * ROWH * 0.37 * s, s, k, z: -1.4 - k * 0.3 + seed(r * 13 + k) * 0.08, jit: seed(r * 7 + k * 3 + (s > 0 ? 50 : 0)), sp: 0.25 + seed(r + k * 9) * 0.35 });
+  for (const s of [-1, 1]) for (let k = 0; k < LAYERS; k++) {
+    const id = r * 97 + k * 13 + (s > 0 ? 500 : 0);
+    // each row is a chain of short capsules with small gaps, so ends show all across the screen
+    const segs = []; let o = 0;
+    for (let j = 0; j < SEGS; j++) { const len = 0.7 + seed(id + j * 7) * 2.4; segs.push({ o, len }); o += len + 0.1 + seed(id + j * 11) * 0.35; }
+    rowData.push({ y: (r - (ROWS - 1) / 2) * ROWH + (k % 2) * ROWH * 0.5, s, k, z: -1.3 - k * 0.42, jit: seed(id), sp: 0.25 + seed(id + 3) * 0.35, segs });
   }
 }
 const dummy = new THREE.Object3D();
@@ -66,20 +70,19 @@ function edge(y, s, t) {
 }
 let split = 0; // scroll: the bars part like doors
 function layoutBars(t) {
-  const far = width * 0.75 + split * width * 0.6;
-  rowData.forEach((b, i) => {
+  const far = width * 0.62 + split * width * 0.6;
+  let i = 0;
+  for (const b of rowData) {
     const e = edge(b.y, b.s, t);
-    // stacked layers: deeper bars reach further in, giving the stepped ends
-    // every layer has its own wave on top of the shared X opening, so the rounded ends stagger
-    const tip = e + Math.abs(Math.sin(b.y * (1.3 + b.k * 0.7) + b.k * 2.1 + t * b.sp * 0.6)) * (0.6 + b.k * 0.45) + b.jit * 0.5;
-    const inner = (b.s < 0 ? -1 : 1) * (tip + split * split * width * (0.45 + b.k * 0.05));                           // x of the rounded end facing the centre
-    const len = Math.max(0.2, far - Math.abs(inner));
-    const cx = b.s < 0 ? inner - len / 2 : inner + len / 2;
-    dummy.position.set(cx, b.y, b.z);
-    dummy.updateMatrix();
-    bars.setMatrixAt(i, dummy.matrix);
-    aLen[i] = len;
-  });
+    const tip = e + b.k * 0.35 + b.jit * 0.45 + Math.sin(b.y * 1.3 + b.k * 2.1 + t * b.sp * 0.6) * 0.3 + split * split * width * 0.5;
+    for (const g of b.segs) {
+      const x0 = tip + g.o, len = x0 > far ? 0.001 : Math.min(g.len, far + 1 - x0);
+      dummy.position.set(b.s * (x0 + len / 2), b.y, b.z);
+      dummy.updateMatrix();
+      bars.setMatrixAt(i, dummy.matrix);
+      aLen[i++] = Math.max(0.001, len);
+    }
+  }
   bars.instanceMatrix.needsUpdate = true;
   cap.attributes.aLen.needsUpdate = true;
 }
@@ -93,7 +96,7 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/emblem.glb", (g) => {
   root.traverse((o) => {
     if (!o.isMesh) return;
     if (o.name.startsWith("Glass")) {
-      o.material = new THREE.MeshPhysicalMaterial({ color: 0x0a1434, metalness: 0.55, roughness: 0.12, transmission: 0.1, thickness: 0.6, ior: 1.5, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.92, envMapIntensity: 1.6, emissive: 0x0d1d66, emissiveIntensity: 0.55 });
+      o.material = new THREE.MeshPhysicalMaterial({ color: 0x15276e, metalness: 0.7, roughness: 0.22, transmission: 0.0, thickness: 0.6, ior: 1.5, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.92, envMapIntensity: 2.4, emissive: 0x1a2fa8, emissiveIntensity: 0.32, sheen: 1, sheenColor: 0x4a63ff, sheenRoughness: 0.3 });
     } else if (o.name.includes("Neon")) {
       const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x2b45ff).multiplyScalar(3), toneMapped: false, transparent: true });
       neonMats.push(m); o.material = m;
@@ -107,7 +110,7 @@ new GLTFLoader().setDRACOLoader(draco).load("/models/emblem.glb", (g) => {
 });
 
 // ---------- post ----------
-const composer = new EffectComposer(renderer);
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 8 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.95, 0.3, 0.14);
 composer.addPass(bloom);

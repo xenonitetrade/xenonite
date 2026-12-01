@@ -8,7 +8,7 @@
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/landing.css?v=4">
+<link rel="stylesheet" href="/css/landing.css?v=6">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -56,8 +56,15 @@
     <p class="kick rv"><b>02</b> · The pool</p>
     <h2 class="big rv" style="--d:1">Your balance is a set of notes in one shared tree</h2>
     <p class="lead rv" style="--d:2">Each deposit becomes a leaf: <code>H(amount, H(pk, salt))</code>. Spending one proves a path to a recent root and publishes a nullifier, never the leaf itself.</p>
-    <div class="treeart rv" style="--d:2" data-par><img src="/img/art/tree.jpg" alt="A glass Merkle tree with one proof path lit from a note to the root" loading="lazy">
-      <span class="lbl l1">root · last 64 kept</span><span class="lbl l2">your note</span><span class="lbl l3">siblings: the only data your proof needs</span></div>
+    <div class="mk rv" style="--d:2" id="mk">
+      <div class="mkstage"><svg id="mkSvg" viewBox="0 0 1000 470" aria-label="Animated Merkle tree: a deposit becomes a leaf, hashes climb to the root, a proof spends it with a nullifier"></svg><p class="mklg"><span><i style="background:#5258f8"></i>your note and its path</span><span><i style="background:#f0b44c"></i>sibling hashes, private inputs</span><span><i style="background:#ff7b8a"></i>spent via nullifier</span></p></div>
+      <ol class="mksteps" id="mkSteps">
+        <li data-s="0"><b><em>1</em>Deposit</b><span>Your USDG lands as a new leaf: <code>H(amount, H(pk, salt))</code>. On chain it looks like every other leaf.</span></li>
+        <li data-s="1"><b><em>2</em>Hash to the root</b><span>The contract hashes the leaf with its neighbour, then the result with the next one, 20 times, up to a new root.</span></li>
+        <li data-s="2"><b><em>3</em>Prove it is yours</b><span>To spend, your browser proves the leaf sits under a recent root. Which leaf, its path and its amount stay inside the proof.</span></li>
+        <li data-s="3"><b><em>4</em>Spend once</b><span>The proof publishes a nullifier. The contract marks it spent, so the same note can never be used twice, and nobody learns which leaf it was.</span></li>
+      </ol>
+    </div>
     <dl class="ledger rv" style="--d:3">
       <div><dt>Notes in the tree</dt><dd data-count="notes">0</dd></div>
       <div><dt>Nullifiers spent</dt><dd data-count="nullifiers">0</dd></div>
@@ -74,10 +81,10 @@
       <div class="row"><span>Market</span><span>NVDA-PERP</span><span>public</span></div>
       <div class="row"><span>Side · Size</span><span>Long · 2,400.00 USDG</span><span>public</span></div>
       <div class="row"><span>Entry</span><span>153.7286</span><span>public · Chainlink</span></div>
-      <div class="row"><span>Margin</span><span><span class="rd" style="--d:1">000.00</span></span><span class="k">you + keeper</span></div>
-      <div class="row"><span>Stop / target</span><span><span class="rd" style="--d:2">000.00 / 000.00</span></span><span class="k">you + keeper</span></div>
-      <div class="row"><span>Owner</span><span><span class="rd" style="--d:3">0x0000…0000</span></span><span class="k">you + keeper</span></div>
-      <div class="row"><span>Paid from · balance left</span><span><span class="rd" style="--d:4">note #### · 0,000.00</span></span><span>only you</span></div>
+      <div class="row"><span>Margin</span><span><span class="enc" data-n="8"></span></span><span class="k">you + keeper</span></div>
+      <div class="row"><span>Stop / target</span><span><span class="enc" data-n="15"></span></span><span class="k">you + keeper</span></div>
+      <div class="row"><span>Owner</span><span><span class="enc" data-n="11"></span></span><span class="k">you + keeper</span></div>
+      <div class="row"><span>Paid from · balance left</span><span><span class="enc" data-n="20"></span></span><span>only you</span></div>
     </div>
   </section>
 
@@ -144,10 +151,10 @@
     <div class="btns rv" style="--d:1"><a class="btn blue" href="/trade">Open Your Account</a><a class="btn" href="/docs">Read the docs</a></div>
   </section>
 
-  <footer class="w foot"><span>© 2026 NOCTA · private perps on Robinhood Chain</span><nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a><a href="#" id="footx" hidden>X</a></nav></footer>
+  <footer class="w foot"><span>© 2026 NOCTA · private perps on Robinhood Chain · company logos only identify the underlying assets; NOCTA is not affiliated with them</span><nav><a href="/trade">Trade</a><a href="/stats">Stats</a><a href="/docs">Docs</a><a href="#" id="footx" hidden>X</a></nav></footer>
 </main>
 
-<script type="module" src="/js/landing.js?v=2"></script>
-<script type="module" src="/js/hero.js?v=9"></script>
+<script type="module" src="/js/landing.js?v=3"></script>
+<script type="module" src="/js/hero.js?v=11"></script>
 </body>
 </html>
