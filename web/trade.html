@@ -8,7 +8,7 @@
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=2">
+<link rel="stylesheet" href="/css/app.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -37,14 +37,19 @@
       </dl>
     </div>
     <div class="chart"><canvas id="chart"></canvas><div class="empty" id="chartEmpty">collecting oracle prices…</div></div>
-    <div class="tabs"><button class="on" data-tab="pos">Your positions</button><button data-tab="tape">Public tape</button></div>
+    <div class="tabs"><button class="on" data-tab="pos">Positions</button><button data-tab="cross">Cross</button><button data-tab="opt">Options</button><button data-tab="loan">Loans</button><button data-tab="show">Showdown</button><button data-tab="gov">Govern</button><button data-tab="tape">Tape</button></div>
     <div class="tablewrap" id="tabPos"></div>
+    <div class="tablewrap" id="tabCross" hidden></div>
+    <div class="tablewrap" id="tabOpt" hidden></div>
+    <div class="tablewrap" id="tabLoan" hidden></div>
+    <div class="tablewrap" id="tabShow" hidden></div>
+    <div class="tablewrap" id="tabGov" hidden></div>
     <div class="tablewrap" id="tabTape" hidden></div>
   </main>
 
   <aside class="col">
-    <div class="hd">Order <span>proved in your browser</span></div>
-    <div class="panel">
+    <div class="ptabs"><button class="on" data-p="perps">Perps</button><button data-p="cross">Cross</button><button data-p="options">Options</button><button data-p="credit">Credit</button><button data-p="swap">Swap</button></div>
+    <div class="panel prod" id="p-perps">
       <div class="seg"><button class="l on" id="sLong">Long</button><button class="s" id="sShort">Short</button></div>
       <div class="fld"><label>Margin <span class="rd open" id="marginTag">hidden on chain</span></label><div class="in"><input id="margin" inputmode="decimal" placeholder="0.00" value="5"><em>USDG</em></div></div>
       <div class="fld"><label>Leverage</label><div class="lev"><input type="range" id="lev" min="1" max="10" step="1" value="5"><b id="levv">5x</b></div></div>
@@ -58,8 +63,49 @@
         <div><span>Liquidation ≈</span><b id="liq">—</b></div>
         <div><span>Fee 0.08%</span><b id="fee">—</b></div>
       </div>
+      <label class="tog"><input type="checkbox" id="rfq"> <span>Dark RFQ</span><small>block fill at a price the desk signs, off the oracle</small></label>
       <button class="go" id="go" disabled>Connect to trade</button>
       <p class="note">Size, side and entry are public. Margin, stop, target and which note paid are not; the keeper can read them to run your stop and liquidations.</p>
+    </div>
+
+    <div class="panel prod" id="p-cross" hidden>
+      <p class="pinfo" id="xInfo">—</p>
+      <div class="seg"><button class="l on" id="xL">Long</button><button class="s" id="xS">Short</button></div>
+      <div class="fld"><label>Leg size <span>market from the list</span></label><div class="in"><input id="xSize" inputmode="decimal" placeholder="0.00" value="100"><em>USDG</em></div></div>
+      <div class="fld" id="xDepWrap"><label>Add collateral <span>from one note</span></label><div class="in"><input id="xDep" inputmode="decimal" placeholder="0.00" value="20"><em>USDG</em></div></div>
+      <button class="go" id="xGo">Prove & add leg</button>
+      <div class="row2"><button class="btn" id="xTop">Top up</button><button class="btn" id="xOut">Withdraw</button></div>
+      <p class="note">Up to four legs share one hidden collateral balance. 10% to open, liquidation under 5% of the total size.</p>
+    </div>
+
+    <div class="panel prod" id="p-options" hidden>
+      <div class="seg"><button class="l on" id="oC">Call</button><button class="s" id="oP">Put</button></div>
+      <div class="two">
+        <div class="fld"><label>Strike</label><div class="in"><input id="oK" inputmode="decimal" placeholder="at the money"></div></div>
+        <div class="fld"><label>Expiry</label><div class="in"><select id="oT"><option value="1">1 day</option><option value="3">3 days</option><option value="7" selected>7 days</option><option value="30">30 days</option></select></div></div>
+      </div>
+      <div class="fld"><label>Size</label><div class="in"><input id="oN" inputmode="decimal" value="100"><em>USDG</em></div></div>
+      <div class="sum"><div><span>Premium</span><b id="oPrem">—</b></div><div><span>Max payout</span><b id="oMax">—</b></div><div><span>Break-even</span><b id="oBe">—</b></div></div>
+      <button class="go" id="oGo">Prove & buy</button>
+      <p class="note">European, cash-settled by the house. Terms are public, the owner is not. The keeper settles at expiry into a note only you can spend.</p>
+    </div>
+
+    <div class="panel prod" id="p-credit" hidden>
+      <div class="fld"><label>Lock ETH <span>public</span></label><div class="in"><input id="cEth" inputmode="decimal" placeholder="0.0" value="0.5"><em>ETH</em></div></div>
+      <div class="fld"><label>Borrow <span>lands hidden</span></label><div class="in"><input id="cDebt" inputmode="decimal" placeholder="0.00" value="300"><em>USDG</em></div></div>
+      <div class="sum"><div><span>Max at 50% LTV</span><b id="cMax">—</b></div><div><span>Liquidation ETH price</span><b id="cLiq">—</b></div><div><span>Interest</span><b>8% a year</b></div></div>
+      <button class="go" id="cGo">Borrow</button>
+      <p class="note">Repay from hidden notes and send the ETH anywhere. Under 80% collateral value the keeper liquidates.</p>
+    </div>
+
+    <div class="panel prod" id="p-swap" hidden>
+      <div class="seg"><button class="l on" id="sOut">Buy token</button><button class="s" id="sIn">Sell into stack</button></div>
+      <div class="fld"><label>Token</label><div class="in"><select id="sTok"></select></div></div>
+      <div class="fld"><label id="sAmtL">Spend</label><div class="in"><input id="sAmt" inputmode="decimal" value="100"></div></div>
+      <div class="fld" id="sToWrap"><label>Send token to</label><div class="in"><input id="sTo" placeholder="your wallet"></div></div>
+      <div class="sum"><div><span>You get ≈</span><b id="sEst">—</b></div><div><span>Route</span><b>Uniswap v3 · 3% max slip</b></div></div>
+      <button class="go" id="sGo">Swap</button>
+      <p class="note">Buying pays from hidden USDG and sends the stock token to any address. Selling turns a token into a hidden note.</p>
     </div>
 
     <div class="hd">Hidden stack</div>
@@ -74,9 +120,9 @@
 </div>
 
 <div class="prog" id="prog"><h4 id="progT"></h4><ol id="progL"></ol><p id="progP"></p></div>
-<div class="modal" id="modal"><div><h3 id="mT"></h3><p id="mP"></p><div class="fld"><div class="in"><input id="mIn" inputmode="decimal"><em id="mEm">USDG</em></div></div><div class="fld" id="mToWrap"><label>To</label><div class="in"><input id="mTo" placeholder="0x…"></div></div><div class="row"><button class="btn" id="mNo">Cancel</button><button class="btn solid" id="mOk">Confirm</button></div></div></div>
+<div class="modal" id="modal"><div><h3 id="mT"></h3><p id="mP"></p><div class="fld" id="mAmtWrap"><div class="in"><input id="mIn" inputmode="decimal"><em id="mEm">USDG</em></div></div><div class="fld" id="mToWrap"><label>To</label><div class="in"><input id="mTo" placeholder="0x…"></div></div><div class="row"><button class="btn" id="mNo">Cancel</button><button class="btn solid" id="mOk">Confirm</button></div></div></div>
 
 <script type="importmap">{ "imports": { "ethers": "https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.min.js" } }</script>
-<script type="module" src="/js/trade.js?v=1"></script>
+<script type="module" src="/js/trade.js?v=2"></script>
 </body>
 </html>

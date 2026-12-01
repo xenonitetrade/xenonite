@@ -16,10 +16,10 @@
   <span class="sp"></span><a class="btn solid" href="/trade">Open terminal</a>
 </header>
 <div class="wrap doc">
-  <aside><a href="#notes">Notes and the pool</a><a href="#trade">Opening a trade</a><a href="#close">Closing</a><a href="#keeper">The keeper</a><a href="#house">House book</a><a href="#risk">Limits and risks</a><a href="#contracts">Contracts</a></aside>
+  <aside><a href="#notes">Notes and the pool</a><a href="#trade">Opening a trade</a><a href="#close">Closing</a><a href="#keeper">The keeper</a><a href="#house">House book</a><a href="#rfq">Dark RFQ</a><a href="#cross">Cross margin</a><a href="#options">Options</a><a href="#credit">Credit</a><a href="#swap">Swap</a><a href="#showdown">Edge Cards</a><a href="#govern">Secret ballot</a><a href="#gov">Upgrades and control</a><a href="#risk">Limits and risks</a><a href="#contracts">Contracts</a></aside>
   <article>
     <h1>How NOCTA works</h1>
-    <p>NOCTA is a shielded USDG pool with perpetual futures on top. Balances are notes in a Merkle tree, and every spend is an UltraHonk proof generated in your browser from three Noir circuits: <code>withdraw</code>, <code>open</code> and <code>close</code>.</p>
+    <p>NOCTA is a shielded USDG pool with a set of products on top: perps, dark RFQ, cross margin, options, credit and swaps, plus Edge Cards and secret-ballot votes. Balances are notes in a Merkle tree, and every private action is an UltraHonk proof generated in your browser from one of ten Noir circuits.</p>
 
     <h2 id="notes">Notes and the pool</h2>
     <p>A note is <code>H(amount, H(pk, salt))</code>, with <code>H</code> the Poseidon2 sponge and <code>pk = H(1, sk)</code>. Your spend key <code>sk</code> is derived from one wallet signature. The pool keeps a depth-20 tree (about a million notes) and the last 64 roots, so a proof made against a slightly old root still verifies.</p>
@@ -50,20 +50,46 @@ withdraw(proof, root, nf[2], recipient, amount, relayFee, change)</pre>
     <h2 id="house">House book</h2>
     <p>The house is the counterparty. It earns fees and liquidated margin and pays profits. Profit per position is capped at 100% of its size, and a position can only open if the house holds its full size in reserve on top of every other open position, so the house can always pay.</p>
 
+    <h2 id="rfq">Dark RFQ</h2>
+    <p>For a block, ask the desk for a quote instead of taking the oracle. The desk signs a price for your market, side and size, valid for 90 seconds and within 1% of the oracle. The same <code>open</code> proof then fills at that price, so the fill never touches a public book. A quote works once.</p>
+
+    <h2 id="cross">Cross margin</h2>
+    <p>A cross account is one hidden collateral balance, <code>H(9, H(collateral, pk, salt))</code>, backing up to four public legs. Every change is one <code>cross</code> proof: open the account, add or close a leg, top up from a note or withdraw to a note. The contract computes the realized PnL and fees, the unrealized PnL of what stays open and the 10% margin requirement from public data; the proof shows the hidden balance still covers it. Below 5% the keeper proves <code>cross_liq</code> and the collateral goes to the house.</p>
+
+    <h2 id="options">Options</h2>
+    <p>European calls and puts on any market, written by the house, 1 to 30 days, strikes within 30% of spot. The premium is intrinsic value plus <code>0.4 × vol × √T × size</code>, at least 0.1%. You pay it from notes with <code>option_buy</code>; the option is owned by a hidden tag and the opening is encrypted to the keeper. At expiry the keeper proves <code>option_settle</code> at the oracle price and the payout, <code>size × |S − K| / K</code> capped at the size, becomes a note only your key can spend.</p>
+
+    <h2 id="credit">Credit</h2>
+    <p>Lock ETH and borrow up to 50% of its value in USDG from the house. The loan is public, but the USDG lands as a hidden note and the loan is tagged <code>H(5, pk, salt)</code>. Repay with a <code>credit</code> proof from any notes and send the ETH to any address. Interest is 8% a year. Under 80% collateral cover anyone can liquidate, and the ETH goes to the house.</p>
+
+    <h2 id="swap">Swap</h2>
+    <p>Robinhood stock tokens move in and out of the stack through Uniswap v3. Buying is a <code>withdraw</code> proof whose recipient is an intent, <code>H(swap, token, minOut, to)</code>, so the relay cannot change where the token goes or the slippage you accepted. Selling turns a token from your wallet into a new hidden note.</p>
+
+    <h2 id="showdown">Edge Cards and the Showdown</h2>
+    <p>Every closed perp adds a leaf <code>H(10, commit, H(pnl, sign))</code> to a second tree. The <code>standing</code> circuit proves the combined PnL of up to four of your closed trades and shows it under any address you choose, without saying which trades. Each trade publishes a per-season nullifier, so it backs one card a season. The Showdown ranks the best card per address each week.</p>
+
+    <h2 id="govern">Secret ballot</h2>
+    <p>Stake $NOCTA for a season to register a voter key with that weight (in micro-tokens). A proposal snapshots the voter tree; a <code>ballot</code> proof votes for, against or abstain and publishes <code>H(7, sk, proposal)</code>, so each key votes once and nobody learns which registration it was. Votes are signals: the Council decides what to execute.</p>
+
+    <h2 id="gov">Upgrades and control</h2>
+    <p>Every contract is an ERC-1967 proxy with a UUPS implementation. All of them are owned by a Timelock with a 48-hour minimum delay, and the only proposer and executor on the Timelock is the Council, a 2-of-2 multisig. Any change, from a deposit cap to an upgrade, is public for two days before it can run.</p>
+
     <h2 id="risk">Limits and risks</h2>
     <ul>
       <li>Not audited. Deposits are capped at 500 USDG.</li>
       <li>Chainlink stock feeds update less often outside market hours. Fills use the last feed price.</li>
       <li>Your notes are stored in your browser. Clearing it loses deposit and change notes.</li>
       <li>The relay and keeper are run by the team. The relay cannot alter a proof; if it stops, proofs can be sent from any wallet.</li>
-      <li>The contract owner can add markets, pause new deposits and trades (withdrawals and closes keep working), change the keeper key and withdraw only free house liquidity.</li>
+      <li>Through the 48-hour Timelock, the Council can add markets, pause new deposits and trades (withdrawals and closes keep working), change the keeper key, upgrade contracts and withdraw only free house liquidity.</li>
+      <li>The RFQ desk and the keeper are run by the team. A bad quote is bounded to 1% from the oracle; a missing keeper delays stops and settlement but cannot take funds.</li>
     </ul>
 
     <h2 id="contracts">Contracts</h2>
-    <p>Nocta: <code id="addr">—</code></p>
+    <p>Pool: <code id="addr">—</code></p>
+    <div id="addrs"></div>
     <p>Verifiers are generated from the circuits by Barretenberg. Poseidon2 on-chain is the MIT <code>poseidon2-evm</code> Yul library.</p>
   </article>
 </div>
-<script type="module">fetch("/api/config").then((r) => r.json()).then((c) => (document.getElementById("addr").textContent = c.address || "not deployed yet")).catch(() => {});</script>
+<script type="module">fetch("/api/config").then((r) => r.json()).then((c) => { document.getElementById("addr").textContent = c.address || "not deployed yet"; if (c.addresses) document.getElementById("addrs").innerHTML = Object.entries(c.addresses).filter(([k, v]) => v && k !== "pool").map(([k, v]) => `<p>${k[0].toUpperCase() + k.slice(1)}: <code>${v}</code></p>`).join(""); }).catch(() => {});</script>
 </body>
 </html>

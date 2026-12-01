@@ -230,3 +230,23 @@ code { font-family: var(--mono); font-size: .9em; color: #cfd2ff; }
 @media (max-width: 900px) { .mk { grid-template-columns: 1fr; } }
 .mklg { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; font: 12px var(--mono); color: var(--ink3); }
 .mklg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+
+/* ===== ten circuits + products ===== */
+.circ { margin-top: 48px; border: 1px solid var(--line2); border-radius: 16px; overflow: hidden; }
+.circ .ch, .circ .cr { display: grid; grid-template-columns: 150px 140px 1fr 110px 70px; gap: 14px; align-items: center; padding: 0 22px; }
+.circ .ch { height: 42px; background: #0a0b12; color: var(--ink3); font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.circ .cr { min-height: 52px; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--ink2); transition: background .25s; }
+.circ .cr:last-child { border-bottom: 0; }
+.circ .cr:hover { background: rgba(82,88,248,.06); }
+.circ .cr code { color: #aeb2ff; font-size: 13px; }
+.circ .cr span:nth-child(2) { color: var(--ink); }
+.circ .cr span:nth-child(4), .circ .cr span:nth-child(5) { font-family: var(--mono); font-size: 13px; }
+.prods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.pc { padding: 22px; border: 1px solid var(--line2); border-radius: 14px; background: linear-gradient(180deg, rgba(82,88,248,.06), transparent 50%); display: grid; gap: 8px; }
+.pc b { font-weight: 500; font-size: 17px; } .pc span { color: var(--ink2); font-size: 14.5px; line-height: 1.55; }
+@media (max-width: 900px) {
+  .circ .ch { display: none; }
+  .circ .cr { grid-template-columns: 1fr auto; padding: 12px 18px; gap: 4px 12px; }
+  .circ .cr span:nth-child(3) { grid-column: 1 / -1; } .circ .cr span:nth-child(4), .circ .cr span:nth-child(5) { display: none; }
+  .prods { grid-template-columns: 1fr; }
+}

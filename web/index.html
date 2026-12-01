@@ -8,7 +8,7 @@
 <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/landing.css?v=6">
+<link rel="stylesheet" href="/css/landing.css?v=7">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/" } }</script>
 </head>
 <body>
@@ -101,12 +101,28 @@
   </section>
 
   <section class="sec w" id="circuits">
-    <p class="kick rv"><b>05</b> · Three circuits</p>
-    <h2 class="big rv" style="--d:1">Everything the pool accepts is one of these proofs</h2>
-    <div class="cards">
-      <div class="card rv" style="--d:1"><span class="tag2">withdraw</span><h3>Leave to any address</h3><p>Spend up to two notes, pay a recipient and the relay, keep the change as a new note. Also merges notes.</p><dl><dt>Public inputs</dt><dd>7</dd><dt>Circuit</dt><dd>2^14</dd><dt>Gas</dt><dd>~3.3M</dd></dl></div>
-      <div class="card rv" style="--d:2"><span class="tag2">open</span><h3>Margin nobody sees</h3><p>Fund margin and fee from your notes, check 1x–10x leverage, commit the position and encrypt it to the keeper in-circuit.</p><dl><dt>Public inputs</dt><dd>19</dd><dt>Circuit</dt><dd>2^14</dd><dt>Gas</dt><dd>~3.45M</dd></dl></div>
-      <div class="card rv" style="--d:3"><span class="tag2">close</span><h3>Owner, stop or liquidation</h3><p>Open the commitment, settle PnL against the house and mint the payout as a note only the owner can spend.</p><dl><dt>Public inputs</dt><dd>13</dd><dt>Circuit</dt><dd>2^12</dd><dt>Gas</dt><dd>~3.1M</dd></dl></div>
+    <p class="kick rv"><b>05</b> · Ten circuits</p>
+    <h2 class="big rv" style="--d:1">Everything the protocol accepts is one of these proofs</h2>
+    <div class="circ rv" style="--d:2">
+      <div class="ch"><span>Circuit</span><span>Product</span><span>What it proves</span><span>Public inputs</span><span>Size</span></div>
+      <div class="cr"><code>withdraw</code><span>Perps · Swap</span><span>Leave to any address, merge notes, or pay a swap intent</span><span>7</span><span>2^14</span></div>
+      <div class="cr"><code>open</code><span>Perps · RFQ</span><span>Hidden margin, 1x to 10x, encrypted to the keeper</span><span>19</span><span>2^14</span></div>
+      <div class="cr"><code>close</code><span>Perps</span><span>Owner close, stop, take profit or liquidation</span><span>13</span><span>2^12</span></div>
+      <div class="cr"><code>cross</code><span>Cross margin</span><span>Shared hidden collateral for up to four legs</span><span>20</span><span>2^14</span></div>
+      <div class="cr"><code>cross_liq</code><span>Cross margin</span><span>Keeper liquidation under 5% equity</span><span>6</span><span>2^12</span></div>
+      <div class="cr"><code>option_buy</code><span>Options</span><span>Pay the premium, own the option under a hidden tag</span><span>13</span><span>2^14</span></div>
+      <div class="cr"><code>option_settle</code><span>Options</span><span>Payout at expiry, only to the owner</span><span>3</span><span>2^12</span></div>
+      <div class="cr"><code>credit</code><span>Credit</span><span>Repay a loan from notes, release ETH anywhere</span><span>7</span><span>2^14</span></div>
+      <div class="cr"><code>ballot</code><span>Govern</span><span>One secret vote per staked key</span><span>5</span><span>2^13</span></div>
+      <div class="cr"><code>standing</code><span>Showdown</span><span>Combined PnL of up to four closed trades</span><span>10</span><span>2^15</span></div>
+    </div>
+    <div class="prods">
+      <div class="pc rv" style="--d:1"><b>Perps + Dark RFQ</b><span>18 markets, isolated margin, or a block fill at a price the desk signs.</span></div>
+      <div class="pc rv" style="--d:2"><b>Cross margin</b><span>One hidden balance backs four legs. 10% to open, 5% to stay.</span></div>
+      <div class="pc rv" style="--d:3"><b>Options</b><span>Calls and puts from 1 to 30 days, settled by the keeper at expiry.</span></div>
+      <div class="pc rv" style="--d:4"><b>Credit</b><span>Lock ETH, borrow USDG straight into your hidden stack.</span></div>
+      <div class="pc rv" style="--d:5"><b>Swap</b><span>Stock tokens in and out of the stack through Uniswap.</span></div>
+      <div class="pc rv" style="--d:6"><b>Showdown + Govern</b><span>Edge Cards that prove PnL, and secret-ballot signal votes.</span></div>
     </div>
   </section>
 

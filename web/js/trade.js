@@ -1,5 +1,6 @@
 import { BrowserProvider, Contract, keccak256, getAddress } from "ethers";
 import * as Z from "/zk/prover.js";
+import { init as initProducts } from "/js/products.js?v=1";
 const { F } = Z;
 
 const $ = (s) => document.querySelector(s);
@@ -22,7 +23,7 @@ const tree = new Z.Tree();
 const KEY = () => `nocta:v1:${cfg.chainId}:${cfg.address}:${account}`;
 const ser = (o) => JSON.stringify(o, (_, v) => (typeof v === "bigint" ? "n:" + v.toString() : v));
 const de = (s) => JSON.parse(s, (_, v) => (typeof v === "string" && v.startsWith("n:") ? BigInt(v.slice(2)) : v));
-function loadStore() { try { store = de(localStorage.getItem(KEY()) || "null"); } catch { store = null; } store ||= { notes: [], positions: [] }; }
+function loadStore() { try { store = de(localStorage.getItem(KEY()) || "null"); } catch { store = null; } store ||= { notes: [], positions: [] }; store.positions ??= []; }
 function saveStore() { try { localStorage.setItem(KEY(), ser(store)); } catch {} }
 const liveNotes = () => store.notes.filter((n) => !n.spent && n.amount > 0n && tree.indexOf(F.note(n.amount, pk, n.salt)) >= 0);
 const balance = () => liveNotes().reduce((s, n) => s + n.amount, 0n);
@@ -237,7 +238,13 @@ async function openPosition() {
   const limit = side === 0 ? (o.price * 1005n) / 1000n : (o.price * 995n) / 1000n;
   const stop = toUnits($("#stop").value, PX) || 0n, tp = toUnits($("#tp").value, PX) || 0n;
   const b = Z.buildOpen({ sk, notes, tree, market: o.m.id, side, notional: o.notional, margin: o.margin, limit, stop, tp, keeper: { x: BigInt(cfg.keeper.x), y: BigInt(cfg.keeper.y) } });
-  const r = await proveAndRelay(`${side ? "Short" : "Long"} ${o.m.symbol}`, "open", b, "open", { args: b.args });
+  let r;
+  if ($("#rfq").checked) {
+    const q = await getJSON(`/api/rfq?market=${o.m.id}&side=${side}&notional=${o.notional}`);
+    const b2 = Z.buildOpen({ sk, notes, tree, market: o.m.id, side, notional: o.notional, margin: o.margin, limit: BigInt(q.price), stop, tp, keeper: { x: BigInt(cfg.keeper.x), y: BigInt(cfg.keeper.y) } });
+    Object.assign(b, b2);
+    r = await proveAndRelay(`Dark RFQ ${side ? "sell" : "buy"} ${o.m.symbol} @ ${fmtPx(q.price)}`, "open", b, "openRfq", { args: b.args, quote: { price: q.price, expiry: q.expiry, sig: q.sig } });
+  } else r = await proveAndRelay(`${side ? "Short" : "Long"} ${o.m.symbol}`, "open", b, "open", { args: b.args });
   const ev = r.events.find((e) => e.name === "Opened");
   spendNotes(notes); store.notes.push({ ...b.change, from: "change" });
   if (ev) {
@@ -258,17 +265,17 @@ async function closePosition(id) {
 }
 
 // ---------------- modal ----------------
-function ask(title, text, { to = false, max } = {}) {
+function ask(title, text, { to = false, max, noAmount = false } = {}) {
   return new Promise((ok) => {
     $("#mT").textContent = title; $("#mP").textContent = text; $("#mIn").value = max ? (Number(max) / 1e6).toString() : "";
-    $("#mToWrap").hidden = !to; $("#mTo").value = account || "";
+    $("#mToWrap").hidden = !to; $("#mTo").value = account || ""; $("#mAmtWrap").hidden = noAmount;
     $("#modal").classList.add("on"); $("#mIn").focus();
     const done = (v) => { $("#modal").classList.remove("on"); $("#mOk").onclick = $("#mNo").onclick = null; ok(v); };
     $("#mNo").onclick = () => done(null);
-    $("#mOk").onclick = () => { const a = toUnits($("#mIn").value, USD); if (!a) return; done({ amount: a, to: $("#mTo").value.trim() }); };
+    $("#mOk").onclick = () => { const a = noAmount ? 0n : toUnits($("#mIn").value, USD); if (!noAmount && !a) return; done({ amount: a, to: $("#mTo").value.trim() }); };
   });
 }
-const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); if (!$("#prog").classList.contains("on")) alert(e.shortMessage || e.message); } finally { if (sk) { await syncTree().catch(() => {}); await refreshSpent().catch(() => {}); saveStore(); } renderAll(); } };
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); if (!$("#prog").classList.contains("on")) alert(e.shortMessage || e.message); } finally { if (sk) { await syncTree().catch(() => {}); await refreshSpent().catch(() => {}); saveStore(); } renderAll(); P?.render(); } };
 
 // ---------------- wire up ----------------
 $("#connect").onclick = guard(connect);
@@ -288,11 +295,20 @@ $("#dep").onclick = guard(async () => { const a = await ask("Deposit USDG", `Up 
 $("#wd").onclick = guard(async () => { const a = await ask("Withdraw", "Proved in your browser and sent by the relay, so the withdrawal does not link to your deposit wallet. Any address works.", { to: true, max: balance() }); if (a) await withdraw(a.amount, getAddress(a.to)); });
 $("#mg").onclick = guard(merge);
 $("#tabPos").onclick = (e) => { const b = e.target.closest("[data-close]"); if (b) guard(closePosition)(Number(b.dataset.close)); };
+const TABS = { pos: "#tabPos", cross: "#tabCross", opt: "#tabOpt", loan: "#tabLoan", show: "#tabShow", gov: "#tabGov", tape: "#tabTape" };
 document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
-  $("#tabPos").hidden = b.dataset.tab !== "pos"; $("#tabTape").hidden = b.dataset.tab !== "tape";
-  if (b.dataset.tab === "tape") renderTape();
+  for (const [k, sel] of Object.entries(TABS)) $(sel).hidden = b.dataset.tab !== k;
+  if (b.dataset.tab === "tape") renderTape(); else P?.render();
 }));
+
+// ---------------- the other products ----------------
+const P = initProducts({
+  $, F, Z, fmtUsd, fmtPx, esc, toUnits, getJSON, syncTree, proveAndRelay, prog, pick, spendNotes, liveNotes, ask, guard,
+  cfg: () => cfg, store: () => store, save: saveStore, sk: () => sk, pk: () => pk, tree: () => tree, mkt: () => mkt,
+  account: () => account, signer: () => signer,
+  ready: () => { if (!account) { connect(); return false; } if (!sk) { unlock(); return false; } return true; },
+});
 
 async function tick() {
   try {
@@ -300,8 +316,8 @@ async function tick() {
     const h = await getJSON("/api/health");
     $("#net").className = "net" + (h.lag < 30 ? " ok" : ""); $("#net span").textContent = cfg.chainId === 4663 ? "Robinhood Chain" : `chain ${cfg.chainId}`;
     if (sk) { await syncTree(); await refreshSpent(); await refreshPositions(); saveStore(); }
-    renderAll();
-  } catch (e) { $("#net span").textContent = "node offline"; }
+    renderAll(); P.render();
+  } catch (e) { console.error(e); $("#net span").textContent = "node offline"; }
 }
 await tick();
 drawChart();
