@@ -322,7 +322,7 @@ http.createServer(async (req, res) => {
       "cross-origin-opener-policy": "same-origin", "cross-origin-embedder-policy": "credentialless" });
     createReadStream(full).pipe(res);
   } catch (e) { json(res, 500, { error: e.shortMessage || e.message }); }
-}).listen(PORT, () => console.log(`nocta node on :${PORT}${D ? "" : " (no deployment configured)"}`));
+}).listen(PORT, env.HOST || "127.0.0.1", () => console.log(`nocta node on :${PORT}${D ? "" : " (no deployment configured)"}`));
 
 // ---------------- loops ----------------
 if (provider && D) {
